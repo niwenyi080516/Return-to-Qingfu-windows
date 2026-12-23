@@ -2,7 +2,7 @@ from pathlib import Path
 import json, subprocess,sys, shutil,time,os
 P=Path(__file__).resolve().parents[1];M=P/'Migration'
 archive=sys.argv[1] if len(sys.argv)>1 else 'Campus-FirstPlayable-Windows'
-if archive not in ('Campus-FirstPlayable-Windows','Campus-Blender-Windows'):raise RuntimeError('Unknown approved build')
+if archive not in ('Campus-FirstPlayable-Windows','Campus-Blender-Windows','Campus-Physical-Finish-Windows'):raise RuntimeError('Unknown approved build')
 base=P/'Builds'/archive/'Windows';exe=base/'ReturnToQingfuUE.exe';assert exe.exists()
 proof=M/'Proof'/(archive+({'1':'-ShadowFinal','2':'-SurfaceFinal'}.get(os.environ.get('QF_FINAL_PROOF'),'')));proof.mkdir(exist_ok=True,parents=True)
 routes=sys.argv[2:] if len(sys.argv)>2 else ['NorthPlaza','SouthTrack','NorthCourt','WestPassage','WestBuildings'];assert set(routes)<=set(['NorthPlaza','SouthTrack','NorthCourt','WestPassage','WestBuildings'])

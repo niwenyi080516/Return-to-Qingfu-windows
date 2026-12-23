@@ -1,0 +1,211 @@
+{
+  "names": [
+    {
+      "name": "01-bench-bin",
+      "roi": [
+        0.52,
+        0.32,
+        0.96,
+        0.7
+      ],
+      "mean_rgb_delta": 43.74397277832031,
+      "before_mean_rgb": [
+        118.7699966430664,
+        124.5,
+        128.52000427246094
+      ],
+      "after_mean_rgb": [
+        111.72000122070312,
+        102.06999969482422,
+        97.29000091552734
+      ],
+      "before_saturation": 0.2194778174161911,
+      "after_saturation": 0.3909536600112915,
+      "fraction_changed_over_12": 0.9960293122561511,
+      "before_srgb_dark_warm_wood_fraction": 0.08815272318921955,
+      "after_srgb_dark_warm_wood_fraction": 0.47755078535538953
+    },
+    {
+      "name": "02-bin",
+      "roi": [
+        0.25,
+        0.27,
+        0.65,
+        0.72
+      ],
+      "mean_rgb_delta": 64.89707946777344,
+      "before_mean_rgb": [
+        166.9199981689453,
+        163.63999938964844,
+        158.33999633789062
+      ],
+      "after_mean_rgb": [
+        87.6500015258789,
+        108.12999725341797,
+        106.37000274658203
+      ],
+      "before_saturation": 0.06848017126321793,
+      "after_saturation": 0.25410881638526917,
+      "fraction_changed_over_12": 0.9963777434842249,
+      "before_srgb_dark_warm_wood_fraction": 0.007290059156378601,
+      "after_srgb_dark_warm_wood_fraction": 0.003726744684499314
+    },
+    {
+      "name": "03-lamp",
+      "roi": [
+        0.426,
+        0.19,
+        0.47,
+        0.81
+      ],
+      "mean_rgb_delta": 18.390926361083984,
+      "before_mean_rgb": [
+        149.30999755859375,
+        142.30999755859375,
+        118.41000366210938
+      ],
+      "after_mean_rgb": [
+        143.5,
+        136.33999633789062,
+        109.70999908447266
+      ],
+      "before_saturation": 0.26212796568870544,
+      "after_saturation": 0.2931000590324402,
+      "fraction_changed_over_12": 0.31887804449133916,
+      "before_srgb_dark_warm_wood_fraction": 0.4678624813153961,
+      "after_srgb_dark_warm_wood_fraction": 0.4698848149125121
+    },
+    {
+      "name": "04-avenue",
+      "roi": [
+        0.08,
+        0.08,
+        0.92,
+        0.92
+      ],
+      "mean_rgb_delta": 10.29736614227295,
+      "before_mean_rgb": [
+        118.16000366210938,
+        115.62000274658203,
+        101.76000213623047
+      ],
+      "after_mean_rgb": [
+        118.19000244140625,
+        116.33999633789062,
+        102.62000274658203
+      ],
+      "before_saturation": 0.2677241861820221,
+      "after_saturation": 0.272319495677948,
+      "fraction_changed_over_12": 0.25106169484296215,
+      "before_srgb_dark_warm_wood_fraction": 0.30943525968375746,
+      "after_srgb_dark_warm_wood_fraction": 0.32243739025052104
+    },
+    {
+      "name": "05-facade",
+      "roi": [
+        0.08,
+        0.08,
+        0.92,
+        0.92
+      ],
+      "mean_rgb_delta": 4.942836761474609,
+      "before_mean_rgb": [
+        92.37000274658203,
+        123.56999969482422,
+        121.58999633789062
+      ],
+      "after_mean_rgb": [
+        91.04000091552734,
+        122.8499984741211,
+        120.79000091552734
+      ],
+      "before_saturation": 0.3688334822654724,
+      "after_saturation": 0.3770856261253357,
+      "fraction_changed_over_12": 0.09715370771248763,
+      "before_srgb_dark_warm_wood_fraction": 0.007697244890775131,
+      "after_srgb_dark_warm_wood_fraction": 0.007451857188458439
+    },
+    {
+      "name": "06-rubber",
+      "roi": [
+        0.08,
+        0.08,
+        0.92,
+        0.92
+      ],
+      "mean_rgb_delta": 2.3558709621429443,
+      "before_mean_rgb": [
+        89.94999694824219,
+        130.7100067138672,
+        98.33999633789062
+      ],
+      "after_mean_rgb": [
+        89.88999938964844,
+        130.77999877929688,
+        98.87999725341797
+      ],
+      "before_saturation": 0.43202507495880127,
+      "after_saturation": 0.4360751807689667,
+      "fraction_changed_over_12": 0.03800160083008029,
+      "before_srgb_dark_warm_wood_fraction": 0.1253773946661326,
+      "after_srgb_dark_warm_wood_fraction": 0.1231285770042331
+    },
+    {
+      "name": "07-plaza",
+      "roi": [
+        0.08,
+        0.08,
+        0.92,
+        0.92
+      ],
+      "mean_rgb_delta": 7.246036529541016,
+      "before_mean_rgb": [
+        135.30999755859375,
+        123.30000305175781,
+        99.7699966430664
+      ],
+      "after_mean_rgb": [
+        134.89999389648438,
+        121.43000030517578,
+        97.76000213623047
+      ],
+      "before_saturation": 0.3161974847316742,
+      "after_saturation": 0.33150556683540344,
+      "fraction_changed_over_12": 0.08186926645481757,
+      "before_srgb_dark_warm_wood_fraction": 0.6988423031994045,
+      "after_srgb_dark_warm_wood_fraction": 0.7312450999356798
+    },
+    {
+      "name": "08-south",
+      "roi": [
+        0.08,
+        0.08,
+        0.92,
+        0.92
+      ],
+      "mean_rgb_delta": 2.3534488677978516,
+      "before_mean_rgb": [
+        97.2699966430664,
+        121.87000274658203,
+        99.95999908447266
+      ],
+      "after_mean_rgb": [
+        96.73999786376953,
+        121.44000244140625,
+        100.45999908447266
+      ],
+      "before_saturation": 0.3861013948917389,
+      "after_saturation": 0.38553518056869507,
+      "fraction_changed_over_12": 0.04114857849433114,
+      "before_srgb_dark_warm_wood_fraction": 0.04964897255007037,
+      "after_srgb_dark_warm_wood_fraction": 0.05013359617386573
+    }
+  ],
+  "material_or_exposure_warnings": [],
+  "cloth_users": [
+    "Ni",
+    "Player",
+    "Wang"
+  ],
+  "method": "Fixed camera, same fallback-free facility source/geometry and same physical sun, 1920x1080. RGB percentiles inside geometric center; not an absolute calibrated colorimeter."
+}

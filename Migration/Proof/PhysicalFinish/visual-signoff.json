@@ -1,0 +1,18 @@
+{
+  "passed": true,
+  "engine_capture": "Native packaged D3D12 1920x1080. Actual rendered frames, not Blender or swatch previews.",
+  "views": 8,
+  "visually_confirmed": [
+    "separate deep steel and six-tone wood slats",
+    "bin green and blue panels, dark gray housing, light labels",
+    "dark street lamp pole rather than white",
+    "plaza flower bed colored flowers rather than pale proxy",
+    "original red running track and green EPDM remain separate; green football striping preserved",
+    "existing school colors, placement and trees remain recognizable"
+  ],
+  "limits": [
+    "fixed camera comparison; no claim every pixel was manually inspected",
+    "close lamp photo primarily covers the pole; lens material also verified by graph readback",
+    "occasional initial VSM job-overflow warning recorded separately"
+  ]
+}

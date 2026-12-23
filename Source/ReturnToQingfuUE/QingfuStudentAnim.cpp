@@ -1,3 +1,4 @@
+#include "QingfuPhysicalUniform.h"
 #include "QingfuStudentAnim.h"
 #include "Animation/AnimInstanceProxy.h"
 #include "Animation/AnimSequence.h"
@@ -79,7 +80,7 @@ void UQingfuAvatarSubsystem::Tick(float Dt){
  if((Retry-=Dt)>0.f)return;Retry=5.f;
  const bool R2=QFRemodeled(W);auto* Sk=QFAsset<USkeletalMesh>(TEXT("SK_QF_Player"),R2);if(!Sk)return;
  if(!QFAsset<UAnimSequence>(TEXT("A_QF_Idle"),R2)||!QFAsset<UAnimSequence>(TEXT("A_QF_Walk"),R2)||!QFAsset<UAnimSequence>(TEXT("A_QF_Run"),R2)||!QFAsset<UAnimSequence>(TEXT("A_QF_Jump"),R2))return;
- auto* Mesh=P->GetMesh();Mesh->SetSkeletalMeshAsset(Sk);Mesh->SetRelativeLocationAndRotation(FVector(0,0,-P->GetCapsuleComponent()->GetUnscaledCapsuleHalfHeight()),FRotator::ZeroRotator);
+ auto* Mesh=P->GetMesh();Mesh->SetSkeletalMeshAsset(Sk);QFApplyUniformFinish(Mesh,TEXT("Player"));Mesh->SetRelativeLocationAndRotation(FVector(0,0,-P->GetCapsuleComponent()->GetUnscaledCapsuleHalfHeight()),FRotator::ZeroRotator);
  Mesh->SetRelativeScale3D(FVector::OneVector);Mesh->SetAnimationMode(EAnimationMode::AnimationBlueprint);
  Mesh->SetAnimInstanceClass(UQingfuStudentAnim::StaticClass());Applied=P;
  UE_LOG(LogTemp,Display,TEXT("QINGFU_ORIGINAL_STUDENT %s scale=%s"),*Sk->GetPathName(),*Mesh->GetRelativeScale3D().ToString());

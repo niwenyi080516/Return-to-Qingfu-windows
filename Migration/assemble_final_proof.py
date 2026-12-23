@@ -1,7 +1,7 @@
 from pathlib import Path
 import json,re,sys,statistics
 from PIL import Image,ImageDraw,ImageFont
-p=Path(__file__).resolve().parents[1];m=p/'Migration';proof=m/'Proof'/('Campus-Blender-Windows-SurfaceFinal' if '--final' in sys.argv else 'Campus-Blender-Windows');old=m/'Proof'/'Campus-FirstPlayable-Windows'
+p=Path(__file__).resolve().parents[1];m=p/'Migration';proof=m/'Proof'/('Campus-Physical-Finish-Windows' if '--physical' in sys.argv else 'Campus-Blender-Windows-SurfaceFinal' if '--final' in sys.argv else 'Campus-Blender-Windows');old=m/'Proof'/'Campus-FirstPlayable-Windows'
 names=['NorthPlaza','NorthCourt','WestBuildings','SouthTrack','WestPassage']; rows={}
 for k in names:
  f=proof/k/'native-route.json';log=proof/k/'native.log'

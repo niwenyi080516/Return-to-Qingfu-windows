@@ -1,3 +1,4 @@
+#include "QingfuPhysicalUniform.h"
 #include "QingfuGameplaySubsystem.h"
 #if __has_include("QingfuGameplayAudioSubsystem.h")
 #include "QingfuGameplayAudioSubsystem.h"
@@ -151,7 +152,7 @@ struct FQingfuGameplayState
   if(!Mesh){UE_LOG(LogQingfuGameplay,Warning,TEXT("Missing source character %s; interaction anchor remains available, not exhibiting a substitute face."),*Path);return nullptr;}
   FActorSpawnParameters P;P.SpawnCollisionHandlingOverride=ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
   auto* A=W()->SpawnActor<AQingfuGameplayNPC>(F+FVector(0,0,89.5),FRotator(0,Yaw,0),P);
-  if(!A)return nullptr;Owned=true;A->Tags.AddUnique(Tag);A->GetMesh()->SetSkeletalMesh(Mesh);A->GetMesh()->SetRelativeLocation(FVector(0,0,-89.5));A->GetMesh()->SetRelativeRotation(FRotator::ZeroRotator);
+  if(!A)return nullptr;Owned=true;A->Tags.AddUnique(Tag);A->GetMesh()->SetSkeletalMesh(Mesh);QFApplyUniformFinish(A->GetMesh(),Key);A->GetMesh()->SetRelativeLocation(FVector(0,0,-89.5));A->GetMesh()->SetRelativeRotation(FRotator::ZeroRotator);
   if(Tag==FName(TEXT("QF.Wang"))){A->GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::NoCollision);A->GetCharacterMovement()->DisableMovement();} // the static actor's AABB already exists in CampusData.
   Play(A,TEXT("Idle"));return A;
  }

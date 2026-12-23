@@ -1,0 +1,25 @@
+{
+  "characters": {
+    "Player": "/Game/Qingfu/PhysicalFinishV2/Characters/M_QF_Weave_Player.M_QF_Weave_Player",
+    "Ni": "/Game/Qingfu/PhysicalFinishV2/Characters/M_QF_Weave_Ni.M_QF_Weave_Ni",
+    "Wang": "/Game/Qingfu/PhysicalFinishV2/Characters/M_QF_Weave_Wang.M_QF_Weave_Wang"
+  },
+  "botany_components": {
+    "Foliage": 1060,
+    "Bark": 611,
+    "Soil": 73,
+    "Paver": 62,
+    "Paint": 12
+  },
+  "metallic_gloss_preserved": 29,
+  "botany_variants": [
+    "/Game/Qingfu/PhysicalFinishV2/Plants/M_PlantVertexAlbedo_Foliage.M_PlantVertexAlbedo_Foliage",
+    "/Game/Qingfu/PhysicalFinishV2/Plants/M_PlantVertexAlbedo_Bark.M_PlantVertexAlbedo_Bark",
+    "/Game/Qingfu/PhysicalFinishV2/Plants/M_PlantVertexAlbedo_Soil.M_PlantVertexAlbedo_Soil",
+    "/Game/Qingfu/PhysicalFinishV2/Plants/M_PlantVertexAlbedo_Paver.M_PlantVertexAlbedo_Paver",
+    "/Game/Qingfu/PhysicalFinishV2/Plants/M_LeafSolid_InstanceRGB_Foliage.M_LeafSolid_InstanceRGB_Foliage",
+    "/Game/Qingfu/PhysicalFinishV2/Plants/M_LeafMasked0_InstanceRGB_Foliage.M_LeafMasked0_InstanceRGB_Foliage",
+    "/Game/Qingfu/PhysicalFinishV2/Plants/M_LeafMasked1_InstanceRGB_Foliage.M_LeafMasked1_InstanceRGB_Foliage",
+    "/Game/Qingfu/PhysicalFinishV2/Plants/M_PlantVertexAlbedo_Paint.M_PlantVertexAlbedo_Paint"
+  ]
+}

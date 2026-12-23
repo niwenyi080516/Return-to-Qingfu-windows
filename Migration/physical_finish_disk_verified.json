@@ -1,0 +1,183 @@
+{
+  "map": "/Game/Qingfu/Maps/CampusDesktop_Blender_PhysicalFinish",
+  "audited_component_mesh_types": 1745,
+  "effective_mat_ids": 1429,
+  "physical_mat_ids": 1156,
+  "counts": {
+    "components": 4287,
+    "physical_componentslots": 6928
+  },
+  "street_fixtures": {
+    "QF_M1803": [
+      "/Game/Qingfu/PhysicalFinishV2/MI/MI_Iron_b8de627869dea.MI_Iron_b8de627869dea",
+      [
+        "MaterialExpressionVertexColor",
+        "MaterialExpressionVectorParameter"
+      ]
+    ],
+    "QF_M1804": [
+      "/Game/Qingfu/PhysicalFinishV2/MI/MI_Alloy_7c137864d1c82.MI_Alloy_7c137864d1c82",
+      [
+        "MaterialExpressionVertexColor",
+        "MaterialExpressionVectorParameter"
+      ]
+    ],
+    "QF_M1805": [
+      "/Game/Qingfu/PhysicalFinishV2/MI/MI_Wood_9f4e737730d6c.MI_Wood_9f4e737730d6c",
+      [
+        "MaterialExpressionVertexColor",
+        "MaterialExpressionVectorParameter"
+      ]
+    ],
+    "QF_M1806": [
+      "/Game/Qingfu/PhysicalFinishV2/MI/MI_Iron_b8de627869dea.MI_Iron_b8de627869dea",
+      [
+        "MaterialExpressionVertexColor",
+        "MaterialExpressionVectorParameter"
+      ]
+    ],
+    "QF_M1807": [
+      "/Game/Qingfu/PhysicalFinishV2/MI/MI_Opal_56fe1481e04b2.MI_Opal_56fe1481e04b2",
+      [
+        "MaterialExpressionVertexColor",
+        "MaterialExpressionVectorParameter"
+      ]
+    ],
+    "QF_M2153": [
+      "/Game/Qingfu/PhysicalFinishV2/MI/MI_Bin_81060738dcb90.MI_Bin_81060738dcb90",
+      [
+        "MaterialExpressionVertexColor",
+        "MaterialExpressionVectorParameter"
+      ]
+    ],
+    "QF_M2154": [
+      "/Game/Qingfu/PhysicalFinishV2/MI/MI_Bin_81060738dcb90.MI_Bin_81060738dcb90",
+      [
+        "MaterialExpressionVertexColor",
+        "MaterialExpressionVectorParameter"
+      ]
+    ],
+    "QF_M2155": [
+      "/Game/Qingfu/PhysicalFinishV2/MI/MI_Bin_81060738dcb90.MI_Bin_81060738dcb90",
+      [
+        "MaterialExpressionVertexColor",
+        "MaterialExpressionVectorParameter"
+      ]
+    ],
+    "QF_M2156": [
+      "/Game/Qingfu/PhysicalFinishV2/MI/MI_Bin_81060738dcb90.MI_Bin_81060738dcb90",
+      [
+        "MaterialExpressionVertexColor",
+        "MaterialExpressionVectorParameter"
+      ]
+    ],
+    "QF_M2157": [
+      "/Game/Qingfu/PhysicalFinishV2/MI/MI_Bin_81060738dcb90.MI_Bin_81060738dcb90",
+      [
+        "MaterialExpressionVertexColor",
+        "MaterialExpressionVectorParameter"
+      ]
+    ],
+    "QF_M2158": [
+      "/Game/Qingfu/PhysicalFinishV2/MI/MI_Bin_81060738dcb90.MI_Bin_81060738dcb90",
+      [
+        "MaterialExpressionVertexColor",
+        "MaterialExpressionVectorParameter"
+      ]
+    ],
+    "QF_M2159": [
+      "/Game/Qingfu/PhysicalFinishV2/MI/MI_Bin_81060738dcb90.MI_Bin_81060738dcb90",
+      [
+        "MaterialExpressionVertexColor",
+        "MaterialExpressionVectorParameter"
+      ]
+    ],
+    "QF_M2160": [
+      "/Game/Qingfu/PhysicalFinishV2/MI/MI_Bin_81060738dcb90.MI_Bin_81060738dcb90",
+      [
+        "MaterialExpressionVertexColor",
+        "MaterialExpressionVectorParameter"
+      ]
+    ],
+    "QF_M2161": [
+      "/Game/Qingfu/PhysicalFinishV2/MI/MI_Bin_81060738dcb90.MI_Bin_81060738dcb90",
+      [
+        "MaterialExpressionVertexColor",
+        "MaterialExpressionVectorParameter"
+      ]
+    ],
+    "QF_M2162": [
+      "/Game/Qingfu/PhysicalFinishV2/MI/MI_Bin_81060738dcb90.MI_Bin_81060738dcb90",
+      [
+        "MaterialExpressionVertexColor",
+        "MaterialExpressionVectorParameter"
+      ]
+    ],
+    "QF_M2163": [
+      "/Game/Qingfu/PhysicalFinishV2/MI/MI_Bin_81060738dcb90.MI_Bin_81060738dcb90",
+      [
+        "MaterialExpressionVertexColor",
+        "MaterialExpressionVectorParameter"
+      ]
+    ],
+    "QF_M2164": [
+      "/Game/Qingfu/PhysicalFinishV2/MI/MI_Bin_81060738dcb90.MI_Bin_81060738dcb90",
+      [
+        "MaterialExpressionVertexColor",
+        "MaterialExpressionVectorParameter"
+      ]
+    ],
+    "QF_M2165": [
+      "/Game/Qingfu/PhysicalFinishV2/MI/MI_Bin_81060738dcb90.MI_Bin_81060738dcb90",
+      [
+        "MaterialExpressionVertexColor",
+        "MaterialExpressionVectorParameter"
+      ]
+    ],
+    "QF_M2166": [
+      "/Game/Qingfu/PhysicalFinishV2/MI/MI_Bin_81060738dcb90.MI_Bin_81060738dcb90",
+      [
+        "MaterialExpressionVertexColor",
+        "MaterialExpressionVectorParameter"
+      ]
+    ],
+    "QF_M2167": [
+      "/Game/Qingfu/PhysicalFinishV2/MI/MI_Bin_81060738dcb90.MI_Bin_81060738dcb90",
+      [
+        "MaterialExpressionVertexColor",
+        "MaterialExpressionVectorParameter"
+      ]
+    ],
+    "QF_M2168": [
+      "/Game/Qingfu/PhysicalFinishV2/MI/MI_Bin_81060738dcb90.MI_Bin_81060738dcb90",
+      [
+        "MaterialExpressionVertexColor",
+        "MaterialExpressionVectorParameter"
+      ]
+    ],
+    "QF_M2169": [
+      "/Game/Qingfu/PhysicalFinishV2/MI/MI_Bin_81060738dcb90.MI_Bin_81060738dcb90",
+      [
+        "MaterialExpressionVertexColor",
+        "MaterialExpressionVectorParameter"
+      ]
+    ]
+  },
+  "unassigned_or_usage_failures": [],
+  "original_map_and_geometry_retained": true,
+  "native_layout_compare": {
+    "candidate": {
+      "world_bounds_mesh_signature": "4fc70f10a5df4b170b7c5da67a554e2aa48367889685c5285cad394d07784733",
+      "mesh_components": 5076,
+      "mesh_placements": 125207,
+      "box_colliders": 0
+    },
+    "v1_previous": {
+      "world_bounds_mesh_signature": "4fc70f10a5df4b170b7c5da67a554e2aa48367889685c5285cad394d07784733",
+      "mesh_components": 5076,
+      "mesh_placements": 125207,
+      "box_colliders": 0
+    },
+    "exact_match_at_1e_4": true
+  }
+}

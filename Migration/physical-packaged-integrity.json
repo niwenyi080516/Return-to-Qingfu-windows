@@ -1,0 +1,37 @@
+[
+  {
+    "path": "ReturnToQingfuUE.exe",
+    "bytes": 174080,
+    "sha256": "796e3e7af135cd359ce77493bf9ccde931f1f048b668407bc35f450b3de801a4"
+  },
+  {
+    "path": "ReturnToQingfuUE\\Binaries\\Win64\\ReturnToQingfuUE.exe",
+    "bytes": 367468544,
+    "sha256": "398b7de29a14e46e7bd551b383813a6a0a553dcd20899b4a872a90fedefd70bf"
+  },
+  {
+    "path": "ReturnToQingfuUE\\Content\\Paks\\global.ucas",
+    "bytes": 3862368,
+    "sha256": "4726fea7f7ad4ab475ba570600954667dd9ce5f4ff11d7a15fd4ffc9d4120638"
+  },
+  {
+    "path": "ReturnToQingfuUE\\Content\\Paks\\global.utoc",
+    "bytes": 902,
+    "sha256": "f47ba3b8497369bca9e995c03fe78147e59365ac38967c678a62e511ff4e942d"
+  },
+  {
+    "path": "ReturnToQingfuUE\\Content\\Paks\\ReturnToQingfuUE-Windows.pak",
+    "bytes": 12593554,
+    "sha256": "84d7c30fb11d3c406211405f1c44535c614f7b0c1970a608a7322b20075d6f8e"
+  },
+  {
+    "path": "ReturnToQingfuUE\\Content\\Paks\\ReturnToQingfuUE-Windows.ucas",
+    "bytes": 513727888,
+    "sha256": "ee1dd62dee38e72bee6b3d474365c97602c3c287c3231b59e874d5f532afb408"
+  },
+  {
+    "path": "ReturnToQingfuUE\\Content\\Paks\\ReturnToQingfuUE-Windows.utoc",
+    "bytes": 1243883,
+    "sha256": "7f799de7d9e70e0788ae65520360e8b02b681ad7e13cc445f1442194a9c2bc83"
+  }
+]

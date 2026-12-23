@@ -1,0 +1,25 @@
+{
+  "compared_against": "campus-blender-windows-v1",
+  "groups": {
+    "Content/Qingfu/Characters/R2": {
+      "files": 54,
+      "byte_for_byte_against_tag": true,
+      "index_sha256": "5a0a186cef9ec460c1550f42037d1540800b10a9fda39ce8649fca0f1eb1f44d"
+    },
+    "Content/CampusData": {
+      "files": 8,
+      "byte_for_byte_against_tag": true,
+      "index_sha256": "dd829e7387049f28d7c90093995a737756253b9f7dd4fd2029d736f2e5e6b578"
+    },
+    "Content/Qingfu/Maps/CampusDesktop_Blender_Final.umap": {
+      "files": 1,
+      "byte_for_byte_against_tag": true,
+      "index_sha256": "4382858c654a5b4c0345e3f6f066360cebf00723737aaefa2d8249037a4d74b2"
+    },
+    "Content/Qingfu/Audio": {
+      "files": 30,
+      "byte_for_byte_against_tag": true,
+      "index_sha256": "691b3e6c7c40c4c811878aff2b7dc4c9cbb82acfa57e0e3e6caddc4d26dbd6d8"
+    }
+  }
+}

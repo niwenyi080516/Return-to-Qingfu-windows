@@ -1,0 +1,52 @@
+{
+  "map": "/Game/Qingfu/Maps/CampusDesktop_Blender_PhysicalFinish",
+  "counts": {
+    "audited_components": 4287,
+    "applied_slots": 5110,
+    "vertex_slots": 526
+  },
+  "families": {
+    "Mineral": 3527,
+    "Coating": 486,
+    "Source": 323,
+    "Alloy": 134,
+    "Plants": 4,
+    "Roof": 54,
+    "Rubber": 71,
+    "Glass": 297,
+    "Brick": 76,
+    "Wood": 38,
+    "Iron": 48,
+    "Opal": 30,
+    "Bin": 17,
+    "Graphic": 5
+  },
+  "createdOrResumedVariants": 1148,
+  "authoredMasters": 6,
+  "examples": {
+    "QF_M1803": [
+      "QF_M1803_Cell_-3_-3",
+      "/Game/Qingfu/PhysicalFinishV2/MI/MI_Iron_b8de627869dea.MI_Iron_b8de627869dea"
+    ],
+    "QF_M1804": [
+      "QF_M1804_Cell_-3_-3",
+      "/Game/Qingfu/PhysicalFinishV2/MI/MI_Alloy_7c137864d1c82.MI_Alloy_7c137864d1c82"
+    ],
+    "QF_M1805": [
+      "QF_M1805_Cell_-3_-3",
+      "/Game/Qingfu/PhysicalFinishV2/MI/MI_Wood_9f4e737730d6c.MI_Wood_9f4e737730d6c"
+    ],
+    "QF_M1806": [
+      "QF_M1806_Cell_-2_3",
+      "/Game/Qingfu/PhysicalFinishV2/MI/MI_Iron_b8de627869dea.MI_Iron_b8de627869dea"
+    ],
+    "QF_M1807": [
+      "QF_M1807_Cell_-2_3",
+      "/Game/Qingfu/PhysicalFinishV2/MI/MI_Opal_56fe1481e04b2.MI_Opal_56fe1481e04b2"
+    ],
+    "QF_M2156": [
+      "QF_M2156",
+      "/Game/Qingfu/PhysicalFinishV2/MI/MI_Bin_81060738dcb90.MI_Bin_81060738dcb90"
+    ]
+  }
+}
