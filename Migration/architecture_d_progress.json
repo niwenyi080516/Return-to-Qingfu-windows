@@ -1,0 +1,12 @@
+{
+  "packs": {
+    "QF_Arch_Exterior_00_L0.glb": 163,
+    "QF_Arch_Exterior_00_L1.glb": 163
+  },
+  "placed": {
+    "Exterior": 176
+  },
+  "map": "/Game/Qingfu/Maps/CampusDesktop_Blender_Exterior",
+  "completed": true,
+  "blender_meshes": 163
+}

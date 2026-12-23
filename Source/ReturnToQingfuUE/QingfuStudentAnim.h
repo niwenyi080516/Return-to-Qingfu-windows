@@ -17,6 +17,7 @@ public:
  UPROPERTY(Transient) TObjectPtr<UAnimSequence> Walk;
  UPROPERTY(Transient) TObjectPtr<UAnimSequence> Run;
  UPROPERTY(Transient) TObjectPtr<UAnimSequence> JumpClip;
+ UPROPERTY(Transient) TObjectPtr<UAnimSequence> CrouchWalk;
 };
 UCLASS()
 class RETURNTOQINGFUUE_API UQingfuAvatarSubsystem : public UTickableWorldSubsystem {

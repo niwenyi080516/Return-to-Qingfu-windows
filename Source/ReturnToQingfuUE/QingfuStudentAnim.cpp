@@ -11,21 +11,23 @@
 #include "Components/SkeletalMeshComponent.h"
 #include "Engine/SkeletalMesh.h"
 #include "Engine/World.h"
+#include "InputCoreTypes.h"
 
 namespace {
-template <typename T> T* QFAsset(const TCHAR* Name) {
- const FString N(Name);return LoadObject<T>(nullptr,*FString::Printf(TEXT("/Game/Qingfu/Characters/Player/%s.%s"),*N,*N));
+bool QFRemodeled(const UWorld* W){return W&&W->GetMapName().Contains(TEXT("CampusDesktop_Blender"))&&!W->GetMapName().EndsWith(TEXT("CampusDesktop_Blender"));}
+template <typename T> T* QFAsset(const TCHAR* Name,bool R2=false) {
+ const FString N(Name);return LoadObject<T>(nullptr,*FString::Printf(TEXT("/Game/Qingfu/Characters/%sPlayer/%s.%s"),R2?TEXT("R2/"):TEXT(""),*N,*N));
 }
 struct FQFAnimationProxy final:public FAnimInstanceProxy {
  using FAnimInstanceProxy::FAnimInstanceProxy;
- UAnimSequence *I=nullptr,*W=nullptr,*R=nullptr,*J=nullptr;
- float Speed=0.f,Air=0.f,Phase=0.f,AirPosition=0.f,IdleTime=0.f;bool WasAir=false;
+ UAnimSequence *I=nullptr,*W=nullptr,*R=nullptr,*J=nullptr,*C=nullptr;
+ float Speed=0.f,Crouch=0.f,Air=0.f,Phase=0.f,AirPosition=0.f,IdleTime=0.f;bool WasAir=false;
  virtual void PreUpdate(UAnimInstance* Instance,float Dt) override {
   FAnimInstanceProxy::PreUpdate(Instance,Dt);auto* Anim=Cast<UQingfuStudentAnim>(Instance);if(!Anim)return;
-  I=Anim->Idle;W=Anim->Walk;R=Anim->Run;J=Anim->JumpClip;
+  I=Anim->Idle;W=Anim->Walk;R=Anim->Run;J=Anim->JumpClip;C=Anim->CrouchWalk;
   auto* Ch=Cast<ACharacter>(Anim->TryGetPawnOwner());
   if(!Ch)return;const auto* Move=Ch->GetCharacterMovement();const float V=Ch->GetVelocity().Size2D();
-  Speed=FMath::FInterpTo(Speed,V,Dt,12.f);
+  Speed=FMath::FInterpTo(Speed,V,Dt,12.f);Crouch=FMath::FInterpTo(Crouch,Ch->bIsCrouched?1.f:0.f,Dt,12.f);
   const bool Falling=Move&&Move->IsFalling();
   Air=FMath::FInterpTo(Air,Falling?1.f:0.f,Dt,Falling?22.f:10.f);
   if(Falling&&!WasAir)AirPosition=0.f;
@@ -54,20 +56,29 @@ struct FQFAnimationProxy final:public FAnimInstanceProxy {
   Sample(W,Phase*W->GetPlayLength(),WalkP);Sample(R,Phase*R->GetPlayLength(),RunP);
   Mix(WalkP,RunP,FMath::SmoothStep(230.f,500.f,Speed),Loco);
   Mix(Id,Loco,FMath::SmoothStep(3.f,85.f,Speed),Ground);
-  Sample(J,AirPosition*J->GetPlayLength(),JumpP);Mix(Ground,JumpP,Air,O);return true;
+  FPoseContext Surface(O);if(C&&Crouch>.001f){FPoseContext Low(O);Sample(C,Phase*C->GetPlayLength(),Low);Mix(Ground,Low,Crouch,Surface);}else{Surface.Pose.CopyBonesFrom(Ground.Pose);Surface.Curve=Ground.Curve;Surface.CustomAttributes=Ground.CustomAttributes;}
+  Sample(J,AirPosition*J->GetPlayLength(),JumpP);Mix(Surface,JumpP,Air,O);return true;
  }
 };
 }
-void UQingfuStudentAnim::NativeInitializeAnimation(){ Super::NativeInitializeAnimation();Idle=QFAsset<UAnimSequence>(TEXT("A_QF_Idle"));Walk=QFAsset<UAnimSequence>(TEXT("A_QF_Walk"));Run=QFAsset<UAnimSequence>(TEXT("A_QF_Run"));JumpClip=QFAsset<UAnimSequence>(TEXT("A_QF_Jump"));}
+void UQingfuStudentAnim::NativeInitializeAnimation(){ Super::NativeInitializeAnimation();const auto* MC=GetSkelMeshComponent();const bool R2=MC&&MC->GetSkeletalMeshAsset()&&MC->GetSkeletalMeshAsset()->GetPathName().Contains(TEXT("/Characters/R2/"));Idle=QFAsset<UAnimSequence>(TEXT("A_QF_Idle"),R2);Walk=QFAsset<UAnimSequence>(TEXT("A_QF_Walk"),R2);Run=QFAsset<UAnimSequence>(TEXT("A_QF_Run"),R2);JumpClip=QFAsset<UAnimSequence>(TEXT("A_QF_Jump"),R2);CrouchWalk=QFAsset<UAnimSequence>(TEXT("A_QF_CrouchWalk"),R2);}
 FAnimInstanceProxy* UQingfuStudentAnim::CreateAnimInstanceProxy(){return new FQFAnimationProxy(this);}
 void UQingfuStudentAnim::DestroyAnimInstanceProxy(FAnimInstanceProxy* Proxy){delete static_cast<FQFAnimationProxy*>(Proxy);}
 void UQingfuAvatarSubsystem::Tick(float Dt){
  Super::Tick(Dt);UWorld* W=GetWorld();if(!W||!W->GetMapName().Contains(TEXT("CampusDesktop")))return;
  auto* PC=W->GetFirstPlayerController();ACharacter* P=PC?Cast<ACharacter>(PC->GetPawn()):nullptr;
- if(!P||P==Applied.Get())return;
+ if(!P)return;
+ if(QFRemodeled(W)&&!PC->IsMoveInputIgnored()){
+  auto* Move=P->GetCharacterMovement();Move->GetNavAgentPropertiesRef().bCanCrouch=true;
+  Move->SetCrouchedHalfHeight(62.f);Move->MaxWalkSpeedCrouched=145.f;
+  const bool Low=PC->IsInputKeyDown(EKeys::C)||PC->IsInputKeyDown(EKeys::LeftControl)||PC->IsInputKeyDown(EKeys::Gamepad_RightThumbstick);
+  const bool Fast=PC->IsInputKeyDown(EKeys::LeftShift)||PC->IsInputKeyDown(EKeys::RightShift)||PC->IsInputKeyDown(EKeys::Gamepad_LeftThumbstick);
+  Move->MaxWalkSpeed=Fast?600.f:275.f;if(Low)P->Crouch();else P->UnCrouch();
+ }
+ if(P==Applied.Get())return;
  if((Retry-=Dt)>0.f)return;Retry=5.f;
- auto* Sk=QFAsset<USkeletalMesh>(TEXT("SK_QF_Player"));if(!Sk)return;
- if(!QFAsset<UAnimSequence>(TEXT("A_QF_Idle"))||!QFAsset<UAnimSequence>(TEXT("A_QF_Walk"))||!QFAsset<UAnimSequence>(TEXT("A_QF_Run"))||!QFAsset<UAnimSequence>(TEXT("A_QF_Jump")))return;
+ const bool R2=QFRemodeled(W);auto* Sk=QFAsset<USkeletalMesh>(TEXT("SK_QF_Player"),R2);if(!Sk)return;
+ if(!QFAsset<UAnimSequence>(TEXT("A_QF_Idle"),R2)||!QFAsset<UAnimSequence>(TEXT("A_QF_Walk"),R2)||!QFAsset<UAnimSequence>(TEXT("A_QF_Run"),R2)||!QFAsset<UAnimSequence>(TEXT("A_QF_Jump"),R2))return;
  auto* Mesh=P->GetMesh();Mesh->SetSkeletalMeshAsset(Sk);Mesh->SetRelativeLocationAndRotation(FVector(0,0,-P->GetCapsuleComponent()->GetUnscaledCapsuleHalfHeight()),FRotator::ZeroRotator);
  Mesh->SetRelativeScale3D(FVector::OneVector);Mesh->SetAnimationMode(EAnimationMode::AnimationBlueprint);
  Mesh->SetAnimInstanceClass(UQingfuStudentAnim::StaticClass());Applied=P;

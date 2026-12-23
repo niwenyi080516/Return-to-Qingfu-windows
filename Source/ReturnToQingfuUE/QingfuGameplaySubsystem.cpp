@@ -78,7 +78,7 @@ static FVector Foot(AActor* A){if(!A)return FVector::ZeroVector;FVector P=A->Get
 static bool OnGround(ACharacter* C){return C&&C->GetCharacterMovement()&&C->GetCharacterMovement()->IsMovingOnGround();}
 static int32 Digit(FKey K){const FKey Keys[]={EKeys::One,EKeys::Two,EKeys::Three,EKeys::Four,EKeys::Five,EKeys::Six,EKeys::Seven,EKeys::Eight,EKeys::Nine};for(int32 I=0;I<9;++I)if(K==Keys[I])return I;return INDEX_NONE;}
 static FString WKey(const FString& Topic,bool Returning,bool Together){return Topic+TEXT("|")+(Returning?TEXT("1"):TEXT("0"))+(Together?TEXT("1"):TEXT("0"));}
-static const TCHAR* QingfuJournalSaveSlot=TEXT("ReturnToQingfu_CompanionJournal_v1");
+static const TCHAR* QFJournalSlot(){return FParse::Param(FCommandLine::Get(),TEXT("QFCampusUXTest"))?TEXT("Qingfu_NativeUX_TestOnly"):TEXT("ReturnToQingfu_CompanionJournal_v1");}
 class SPanelKeys : public SCompoundWidget
 {
 public:
@@ -128,13 +128,14 @@ struct FQingfuGameplayState
   for(auto V:Field(N,TEXT("stops")))Stops.Add(Place(V->AsObject()));
   for(auto V:Field(N,TEXT("wangDialogueVariants"))){J R=V->AsObject();FLine L;L.Text=Str(R,TEXT("line"));for(auto C:Field(R,TEXT("options"))){J P=C->AsObject();L.Choices.Add({Str(P,TEXT("label")),TEXT("wang:")+Str(P,TEXT("to"))});}Dialogue.Add(WKey(Str(R,TEXT("topic")),Bool(R,TEXT("returning")),Bool(R,TEXT("together"))),L);}
   const J* Lines=nullptr;if(Meta->TryGetObjectField(TEXT("niLines"),Lines)&&Lines)for(auto& Pair:(*Lines)->Values)NiLines.Add(FString(Pair.Key.ToView()),Pair.Value->AsString());
-  if(auto* Save=Cast<UQingfuGameplayProgress>(UGameplayStatics::LoadGameFromSlot(QingfuJournalSaveSlot,0)))for(auto& S:Save->Stamps)if(Stops.ContainsByPredicate([&](auto& Stop){return Stop.Id==S;}))Stamps.Add(S);
+  if(auto* Save=Cast<UQingfuGameplayProgress>(UGameplayStatics::LoadGameFromSlot(QFJournalSlot(),0)))for(auto& S:Save->Stamps)if(Stops.ContainsByPredicate([&](auto& Stop){return Stop.Id==S;}))Stamps.Add(S);
   return !Seats.IsEmpty()&&!Places.IsEmpty()&&Stops.Num()==5&&Dialogue.Num()==36&&NiLines.Num()==5;
  }
  UAnimSequence* Clip(const FString& Id)
  {
   if(auto* V=Anim.Find(Id))return *V;if(TriedAnim.Contains(Id))return nullptr;TriedAnim.Add(Id);FString N=TEXT("A_QF_")+Id;
-  for(auto Base:{TEXT("/Game/Qingfu/Characters/Player/"),TEXT("/Game/Qingfu/Characters/Animations/")}){auto* V=LoadObject<UAnimSequence>(nullptr,*(FString(Base)+N+TEXT(".")+N));if(V){Anim.Add(Id,V);O->ResidentAssets.Add(V);return V;}}return nullptr;
+  const bool R2=Level(W()).StartsWith(TEXT("CampusDesktop_Blender")) && Level(W())!=TEXT("CampusDesktop_Blender");
+  for(auto Base:{R2?TEXT("/Game/Qingfu/Characters/R2/Player/"):TEXT("/Game/Qingfu/Characters/Player/"),TEXT("/Game/Qingfu/Characters/Animations/")}){auto* V=LoadObject<UAnimSequence>(nullptr,*(FString(Base)+N+TEXT(".")+N));if(V){Anim.Add(Id,V);O->ResidentAssets.Add(V);return V;}}return nullptr;
  }
  bool Play(ACharacter* C,const FString& Id,bool Loop=true)
  {
@@ -144,7 +145,7 @@ struct FQingfuGameplayState
  ACharacter* FindOrSpawn(FName Tag,const TCHAR* Key,const FVector& F,float Yaw,bool& Owned)
  {
   for(TActorIterator<ACharacter> It(W());It;++It)if(It->ActorHasTag(Tag))return *It;
-  FString Name=FString(TEXT("SK_QF_"))+Key;FString Path=FString(TEXT("/Game/Qingfu/Characters/"))+Key+TEXT("/")+Name+TEXT(".")+Name;
+  FString Name=FString(TEXT("SK_QF_"))+Key;const bool R2=Level(W()).StartsWith(TEXT("CampusDesktop_Blender")) && Level(W())!=TEXT("CampusDesktop_Blender");FString Path=FString(R2?TEXT("/Game/Qingfu/Characters/R2/"):TEXT("/Game/Qingfu/Characters/"))+Key+TEXT("/")+Name+TEXT(".")+Name;
   auto* Mesh=LoadObject<USkeletalMesh>(nullptr,*Path);
   if(!Mesh){UE_LOG(LogQingfuGameplay,Warning,TEXT("Missing source character %s; interaction anchor remains available, not exhibiting a substitute face."),*Path);return nullptr;}
   FActorSpawnParameters P;P.SpawnCollisionHandlingOverride=ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
@@ -289,7 +290,7 @@ void FQingfuGameplayState::Execute(const FString& Cmd)
  if(Cmd.StartsWith(TEXT("goal:"))){FString Id=Cmd.Mid(5);Goal=(Goal==Id)?FString():Id;Close();Announce(Goal.IsEmpty()?TEXT("已清除标记"):TEXT("已标记同行目的地。"));return;}
  if(Cmd==TEXT("stamp")){int32 I=StopIndex();if(I==INDEX_NONE)return;const auto D=Stops[I];Stamps.Add(D.Id);if(Goal==D.Id)Goal.Reset();Gesture=1.35f;
  auto* S=Cast<UQingfuGameplayProgress>(UGameplayStatics::CreateSaveGameObject(UQingfuGameplayProgress::StaticClass()));bool OK=false;
- if(S){S->Stamps=Stamps.Array();S->Stamps.Sort();OK=UGameplayStatics::SaveGameToSlot(S,QingfuJournalSaveSlot,0);}Close();Announce((OK?TEXT("足迹已保存 · "):TEXT("本次已打卡，未能写入存档 · "))+D.Name);return;}
+ if(S){S->Stamps=Stamps.Array();S->Stamps.Sort();OK=UGameplayStatics::SaveGameToSlot(S,QFJournalSlot(),0);}Close();Announce((OK?TEXT("足迹已保存 · "):TEXT("本次已打卡，未能写入存档 · "))+D.Name);return;}
  if(Cmd==TEXT("capture")&&Panel==EPanel::Pair&&PhotoCamera.IsValid()){FScreenshotRequest::RequestScreenshot(false);Announce(TEXT("已请求保存无界面合影至 Saved/Screenshots。"));return;}
 }
 void FQingfuGameplayState::MakeMenu()
@@ -410,7 +411,14 @@ bool UQingfuGameplaySubsystem::ShouldCreateSubsystem(UObject* Outer) const
 void UQingfuGameplaySubsystem::Initialize(FSubsystemCollectionBase& C){Super::Initialize(C);State=MakeShared<FQingfuGameplayState>();State->O=this;}
 void UQingfuGameplaySubsystem::Deinitialize(){if(State)State->Quit();State.Reset();ResidentAssets.Reset();Super::Deinitialize();}
 TStatId UQingfuGameplaySubsystem::GetStatId() const{RETURN_QUICK_DECLARE_CYCLE_STAT(UQingfuGameplaySubsystem,STATGROUP_Tickables);}
-void UQingfuGameplaySubsystem::Tick(float Dt){if(State&&GetWorld()->HasBegunPlay())State->Update(Dt);}
+#if !UE_BUILD_SHIPPING
+#include "QingfuNativeUXTest.inl"
+#endif
+void UQingfuGameplaySubsystem::Tick(float Dt){if(State&&GetWorld()->HasBegunPlay()){State->Update(Dt);
+#if !UE_BUILD_SHIPPING
+QFTestGameplay(this,*State);
+#endif
+}}
 bool UQingfuGameplaySubsystem::IsMenuOpen() const{return State&&State->Panel!=EPanel::None;}
 bool UQingfuGameplaySubsystem::IsSeated() const{return State&&State->bSeated;}
 ACharacter* UQingfuGameplaySubsystem::GetCompanionActor() const{return State?State->Ni.Get():nullptr;}

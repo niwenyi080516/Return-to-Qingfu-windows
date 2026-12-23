@@ -1,0 +1,24 @@
+{
+  "map": "/Game/Qingfu/Maps/CampusDesktop_BlenderTrees",
+  "rows": 13477,
+  "groups": 616,
+  "native_assets": [
+    "QF_Bole_Washed",
+    "QF_Bole_Band",
+    "QF_Bole_Bark",
+    "QF_Bough_Main0",
+    "QF_Bough_ForkL0",
+    "QF_Bough_ForkR0",
+    "QF_Bough_Main1",
+    "QF_Bough_ForkL1",
+    "QF_Bough_ForkR1",
+    "QF_Bough_Main2",
+    "QF_Bough_ForkL2",
+    "QF_Bough_ForkR2"
+  ],
+  "disabled_original": [
+    "QF_M1798",
+    "QF_M1799",
+    "QF_M1800"
+  ]
+}

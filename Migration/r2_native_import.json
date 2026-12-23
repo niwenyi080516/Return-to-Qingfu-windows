@@ -1,0 +1,19 @@
+{
+  "player": "/Game/Qingfu/Characters/R2/Player/SK_QF_Player.SK_QF_Player",
+  "skeleton": "/Game/Qingfu/Characters/R2/Player/SK_QF_Player_Skeleton.SK_QF_Player_Skeleton",
+  "npcs": {
+    "Ni": "/Game/Qingfu/Characters/R2/Ni/SK_QF_Ni.SK_QF_Ni",
+    "Wang": "/Game/Qingfu/Characters/R2/Wang/SK_QF_Wang.SK_QF_Wang"
+  },
+  "clips": {
+    "A_QF_CrouchWalk": 0.800000011920929,
+    "A_QF_HighFive": 1.3333333730697632,
+    "A_QF_Idle": 3.799999952316284,
+    "A_QF_Jump": 1.2666666507720947,
+    "A_QF_Photo": 0.9333333373069763,
+    "A_QF_Run": 0.6000000238418579,
+    "A_QF_Sit": 0.8666666746139526,
+    "A_QF_Talk": 3.133333444595337,
+    "A_QF_Walk": 0.6666666865348816
+  }
+}

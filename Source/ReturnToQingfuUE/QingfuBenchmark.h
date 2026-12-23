@@ -14,5 +14,5 @@ public:
 private:
  double First=0., Prev=0., Mark=0.; bool bJump=false,bReleased=false,bClosed=false; int32 Shots=0;
  FVector Start=FVector::ZeroVector, BeforeJump=FVector::ZeroVector, AfterWalk=FVector::ZeroVector;
- bool bWalkMeasured=false; double Peak=-1.e10; TArray<double> Samples;
+ bool bWalkMeasured=false; double Peak=-1.e10; TArray<double> Samples, GpuSamples;
 };

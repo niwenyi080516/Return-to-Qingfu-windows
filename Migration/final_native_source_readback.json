@@ -1,0 +1,88 @@
+{
+  "map": "/Game/Qingfu/Maps/CampusDesktop_Blender_Final",
+  "passed": true,
+  "source_types": 2240,
+  "source_placements": 85580,
+  "newly_authored": 1858,
+  "already_blender": 382,
+  "groups": {
+    "Vegetation R4": 13,
+    "Vegetation R5: retained near + new distance LOD": 6,
+    "Vegetation R2": 9,
+    "Architecture E": 113,
+    "Pre-existing Blender (retained)": 376,
+    "Siteworks R3": 34,
+    "Vegetation R6": 3,
+    "Siteworks R4": 63,
+    "Siteworks R2": 40,
+    "Vegetation R7": 2,
+    "Architecture B": 1002,
+    "Architecture A": 83,
+    "Architecture C": 58,
+    "Architecture D": 176,
+    "Siteworks R1": 256,
+    "Vegetation R1": 3,
+    "Vegetation R3": 3
+  },
+  "one_to_many_verification": {
+    "Siteworks R1": {
+      "QFS_Basketball": 6,
+      "QFS_CourtDrain": 8,
+      "QFS_Curb": 10573,
+      "QFS_FenceFoot": 87,
+      "QFS_FitnessBase": 36,
+      "QFS_FitnessCap": 36,
+      "QFS_GoalSocket": 8,
+      "QFS_Manhole": 12,
+      "QFS_RoadDrain": 145,
+      "QFS_SpeedDark": 36,
+      "QFS_SpeedGold": 32,
+      "QFS_Tennis": 1,
+      "QFS_TrackDrain": 20,
+      "QFS_TrackNorth": 1,
+      "QFS_TrackSouth": 1
+    },
+    "Vegetation R1": {
+      "QF_Foliage_Crown0": 2935,
+      "QF_Foliage_Crown1": 2928
+    },
+    "Vegetation R3": {
+      "QF_Bole_Washed": 1464,
+      "QF_Bole_Bark": 1464,
+      "QF_Bole_Band": 133,
+      "QF_Bough_Main0": 1704,
+      "QF_Bough_ForkL0": 852,
+      "QF_Bough_ForkR0": 852,
+      "QF_Bough_Main1": 1672,
+      "QF_Bough_ForkL1": 836,
+      "QF_Bough_ForkR1": 836,
+      "QF_Bough_Main2": 1832,
+      "QF_Bough_ForkL2": 916,
+      "QF_Bough_ForkR2": 916
+    },
+    "Vegetation R4": {
+      "QF_Shrub_Clipped1": 2374,
+      "QF_Shrub_Loose0": 381,
+      "QF_Shrub_Clipped0": 921,
+      "QF_Shrub_Loose1": 363
+    },
+    "Vegetation R7": {
+      "QF_Meadow_Tuft0": 878,
+      "QF_Meadow_Tuft1": 877
+    }
+  },
+  "visible_material_bindings": {
+    "MI_QF_EPDMGasket": 71,
+    "MI_QF_EPDM_Green": 18,
+    "MI_QF_EPDM_Red": 4
+  },
+  "directional_light": [
+    [
+      "QF_Sun",
+      78000.0
+    ]
+  ],
+  "actors": 5082,
+  "errors": [],
+  "total_errors": 0
+}

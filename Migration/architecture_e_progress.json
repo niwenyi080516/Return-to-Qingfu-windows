@@ -1,0 +1,14 @@
+{
+  "packs": {
+    "QF_Arch_AccessLandmarks_00_L0.glb": 75,
+    "QF_Arch_AccessLandmarks_01_L0.glb": 35,
+    "QF_Arch_AccessLandmarks_00_L1.glb": 90,
+    "QF_Arch_AccessLandmarks_01_L1.glb": 20
+  },
+  "placed": {
+    "AccessLandmarks": 113
+  },
+  "map": "/Game/Qingfu/Maps/CampusDesktop_Blender_Landmarks",
+  "completed": true,
+  "blender_meshes": 110
+}

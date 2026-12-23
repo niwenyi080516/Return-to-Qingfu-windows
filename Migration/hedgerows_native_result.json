@@ -1,0 +1,19 @@
+{
+  "map": "/Game/Qingfu/Maps/CampusDesktop_Blender_Hedgerows",
+  "rows": 4039,
+  "disabled_original": [
+    "QF_M0000",
+    "QF_M0001",
+    "QF_M0002",
+    "QF_M0003",
+    "QF_M0004",
+    "QF_M0005",
+    "QF_M0006",
+    "QF_M0059",
+    "QF_M1249",
+    "QF_M1662",
+    "QF_M1663",
+    "QF_M1759",
+    "QF_M1760"
+  ]
+}
