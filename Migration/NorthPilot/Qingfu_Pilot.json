@@ -1,0 +1,40 @@
+{
+  "source_sha256": "c2ff7fa6dadc5aa6b29066431147be08809b677c3517d6ad571615d87f238ecc",
+  "pilot_sha256": "ebbaab59c7e9bdb59275e120ae3a8e624dfa445cdf7d515369a461cc852006d4",
+  "world_bounds_xz_m": [
+    -30.0,
+    -92.0,
+    30.0,
+    -27.0
+  ],
+  "local_origin_world_m": [
+    0.0,
+    0.0,
+    -59.5
+  ],
+  "local_bounds_m": [
+    [
+      -30.0,
+      -0.3891206383705139,
+      -32.5
+    ],
+    [
+      30.0,
+      18.613500595092773,
+      32.5
+    ]
+  ],
+  "counts": {
+    "source_mesh_instances": 1461,
+    "interior_triangles": 780117,
+    "clipped_triangles": 23113,
+    "degenerate_triangles_removed": 207,
+    "output_vertices": 1814433,
+    "output_triangles": 803023
+  },
+  "mesh_count": 86,
+  "material_count": 86,
+  "texture_count": 24,
+  "output_bytes": 105738768,
+  "notes": "Static geometry only; no gameplay, collision or UE materials verified. GPU instancing expanded and per-material batched. Geometry clipped exactly to boundary."
+}
