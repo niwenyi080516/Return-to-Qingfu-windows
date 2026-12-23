@@ -1,6 +1,7 @@
 // Opt-in, development-only test of real gameplay UI/actions and the game's own master-output mixer.
 // Never grabs the desktop, sound from another app, or a microphone; ordinary play does not enter this path.
 #include "AudioMixerBlueprintLibrary.h"
+#include "Containers/Ticker.h"
 #include "HAL/FileManager.h"
 static void QFTestGameplay(UQingfuGameplaySubsystem* O,FQingfuGameplayState& S) {
  if(!FParse::Param(FCommandLine::Get(),TEXT("QFCampusUXTest"))||!S.PC.IsValid()||!S.Player.IsValid())return;
@@ -28,7 +29,19 @@ static void QFTestGameplay(UQingfuGameplaySubsystem* O,FQingfuGameplayState& S) 
  case 10:{O->ClosePanel();bool Ok=false;for(const auto& A:S.Seats){if(Approach(A.Feet,120)){Ok=true;break;}}Check(TEXT("reachable_seat"),Ok);Next=T+2.;break;}
  case 11: O->Interact();Check(TEXT("sit_via_interact"),O->IsSeated());Shot(TEXT("05-seat.png"));break;
  case 12: {if(O->IsSeated())O->Interact();Check(TEXT("stand_restores_locomotion"),!O->IsSeated()&&P->GetCharacterMovement()->MovementMode!=MOVE_None);O->OpenCampusMap();O->Choose(0);Check(TEXT("map_travel_closes_menu"),!O->IsMenuOpen());UAudioMixerBlueprintLibrary::StopRecordingOutputToAnyPath(W,EAudioRecordingExportType::WavFile,TEXT("native-game-master"),Dir);Next=T+3.;break;}
- case 13:{Out->SetNumberField(TEXT("failures"),Failed);Out->SetStringField(TEXT("map"),W->GetMapName());Out->SetStringField(TEXT("final_state"),O->DescribeState());FString Json;auto Writer=TJsonWriterFactory<>::Create(&Json);FJsonSerializer::Serialize(Out.ToSharedRef(),Writer);FFileHelper::SaveStringToFile(Json,*(Dir/TEXT("real-gameplay.json")),FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM);S.PC->ConsoleCommand(TEXT("quit"));break;}
+ case 13: {
+   if(auto* CV=IConsoleManager::Get().FindConsoleVariable(TEXT("r.EyeAdaptation.CachedLightingPreExposure"))){Out->SetNumberField(TEXT("lighting_cache_ev"),CV->GetFloat());Check(TEXT("daylight_cache_range_covers_EV13_9"),FMath::IsNearlyEqual(CV->GetFloat(),8.f));}
+   S.Show(QFGameplay::EPanel::Pause);Check(TEXT("pause_freezes_world"),UGameplayStatics::IsGamePaused(W)&&S.Panel==QFGameplay::EPanel::Pause);Shot(TEXT("06-pause.png"));
+   // Core ticker still ticks when the world is paused; drive the published menu choices, not internal pause flags.
+   TWeakObjectPtr<UQingfuGameplaySubsystem> Q=O;
+   FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateLambda([Q,Dir](float){if(auto* Sub=Q.Get()){auto& St=*Sub->State;Sub->Choose(1);
+     const bool Confirmed=St.Panel==QFGameplay::EPanel::ConfirmQuit&&UGameplayStatics::IsGamePaused(St.W());Out->SetBoolField(TEXT("exit_requires_confirmation"),Confirmed);if(!Confirmed)Failed++;
+     FScreenshotRequest::RequestScreenshot(Dir/TEXT("07-quit-confirm.png"),true,false);
+     FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateLambda([Q](float){if(auto* Sub2=Q.Get()){Sub2->Choose(0);auto& St2=*Sub2->State;
+       bool Ok=St2.Panel==QFGameplay::EPanel::Pause;Sub2->Choose(0);Ok=Ok&&St2.Panel==QFGameplay::EPanel::None&&!UGameplayStatics::IsGamePaused(St2.W());Out->SetBoolField(TEXT("cancel_quit_and_resume"),Ok);if(!Ok)Failed++;
+      }return false;}),1.f);
+    }return false;}),1.f);Next=T+3.3;break;}
+ case 14:{Out->SetNumberField(TEXT("failures"),Failed);Out->SetStringField(TEXT("map"),W->GetMapName());Out->SetStringField(TEXT("final_state"),O->DescribeState());FString Json;auto Writer=TJsonWriterFactory<>::Create(&Json);FJsonSerializer::Serialize(Out.ToSharedRef(),Writer);FFileHelper::SaveStringToFile(Json,*(Dir/TEXT("real-gameplay.json")),FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM);S.PC->ConsoleCommand(TEXT("quit"));break;}
  default:break;
  }
 }

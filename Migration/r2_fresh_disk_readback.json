@@ -1,0 +1,77 @@
+{
+  "skeleton": "/Game/Qingfu/Characters/R2/Player/SK_QF_Player_Skeleton.SK_QF_Player_Skeleton",
+  "models": {
+    "Player": {
+      "bones": 38,
+      "materials": [
+        "/Game/Qingfu/Characters/R2/Player/M_QF_Player_Uniform.M_QF_Player_Uniform",
+        "/Game/Qingfu/Characters/R2/Player/M_QF_Player_Schoolcrest.M_QF_Player_Schoolcrest",
+        "/Game/Qingfu/Characters/R2/Player/M_QF_Player_PlayerHead.M_QF_Player_PlayerHead",
+        "/Game/Qingfu/Characters/R2/Player/M_QF_Player_PlayerHair.M_QF_Player_PlayerHair",
+        "/Game/Qingfu/Characters/R2/Player/M_QF_Player_Groom.M_QF_Player_Groom"
+      ],
+      "textures": [
+        "/Game/Qingfu/Characters/R2/Player/QF_Crest.QF_Crest",
+        "/Game/Qingfu/Characters/R2/Player/T_QF_Player_Groom_Player_BaseColor.T_QF_Player_Groom_Player_BaseColor",
+        "/Game/Qingfu/Characters/R2/Player/T_QF_Player_PlayerHair_BaseColor.T_QF_Player_PlayerHair_BaseColor",
+        "/Game/Qingfu/Characters/R2/Player/T_QF_Player_PlayerHead_BaseColor.T_QF_Player_PlayerHead_BaseColor",
+        "/Game/Qingfu/Characters/R2/Player/T_QF_Player_Uniform_BaseColor.T_QF_Player_Uniform_BaseColor"
+      ]
+    },
+    "Ni": {
+      "bones": 38,
+      "materials": [
+        "/Game/Qingfu/Characters/R2/Ni/M_QF_Ni_Uniform.M_QF_Ni_Uniform",
+        "/Game/Qingfu/Characters/R2/Ni/M_QF_Ni_Schoolcrest.M_QF_Ni_Schoolcrest",
+        "/Game/Qingfu/Characters/R2/Ni/M_QF_Ni_NiHead.M_QF_Ni_NiHead",
+        "/Game/Qingfu/Characters/R2/Ni/M_QF_Ni_NiHair.M_QF_Ni_NiHair",
+        "/Game/Qingfu/Characters/R2/Ni/M_QF_Ni_NiFrames.M_QF_Ni_NiFrames",
+        "/Game/Qingfu/Characters/R2/Ni/M_QF_Ni_Groom.M_QF_Ni_Groom"
+      ],
+      "textures": [
+        "/Game/Qingfu/Characters/R2/Ni/QF_Crest.QF_Crest",
+        "/Game/Qingfu/Characters/R2/Ni/T_QF_Ni_Groom_Ni_BaseColor.T_QF_Ni_Groom_Ni_BaseColor",
+        "/Game/Qingfu/Characters/R2/Ni/T_QF_Ni_NiFrames_BaseColor.T_QF_Ni_NiFrames_BaseColor",
+        "/Game/Qingfu/Characters/R2/Ni/T_QF_Ni_NiHair_BaseColor.T_QF_Ni_NiHair_BaseColor",
+        "/Game/Qingfu/Characters/R2/Ni/T_QF_Ni_NiHead_BaseColor.T_QF_Ni_NiHead_BaseColor",
+        "/Game/Qingfu/Characters/R2/Ni/T_QF_Ni_Uniform_BaseColor.T_QF_Ni_Uniform_BaseColor"
+      ]
+    },
+    "Wang": {
+      "bones": 38,
+      "materials": [
+        "/Game/Qingfu/Characters/R2/Wang/M_QF_Wang_Uniform.M_QF_Wang_Uniform",
+        "/Game/Qingfu/Characters/R2/Wang/M_QF_Wang_Schoolcrest.M_QF_Wang_Schoolcrest",
+        "/Game/Qingfu/Characters/R2/Wang/M_QF_Wang_WangBrows.M_QF_Wang_WangBrows",
+        "/Game/Qingfu/Characters/R2/Wang/M_QF_Wang_WangEar.M_QF_Wang_WangEar",
+        "/Game/Qingfu/Characters/R2/Wang/M_QF_Wang_WangHair.M_QF_Wang_WangHair",
+        "/Game/Qingfu/Characters/R2/Wang/M_QF_Wang_WangLens.M_QF_Wang_WangLens",
+        "/Game/Qingfu/Characters/R2/Wang/M_QF_Wang_WangLocks.M_QF_Wang_WangLocks",
+        "/Game/Qingfu/Characters/R2/Wang/M_QF_Wang_WangMetal.M_QF_Wang_WangMetal",
+        "/Game/Qingfu/Characters/R2/Wang/M_QF_Wang_WangRim.M_QF_Wang_WangRim",
+        "/Game/Qingfu/Characters/R2/Wang/M_QF_Wang_WangSkin.M_QF_Wang_WangSkin",
+        "/Game/Qingfu/Characters/R2/Wang/M_QF_Wang_Groom.M_QF_Wang_Groom"
+      ],
+      "textures": [
+        "/Game/Qingfu/Characters/R2/Wang/QF_Crest.QF_Crest",
+        "/Game/Qingfu/Characters/R2/Wang/QF_Hair.QF_Hair",
+        "/Game/Qingfu/Characters/R2/Wang/QF_Skin.QF_Skin",
+        "/Game/Qingfu/Characters/R2/Wang/T_QF_Wang_Groom_Wang_BaseColor.T_QF_Wang_Groom_Wang_BaseColor",
+        "/Game/Qingfu/Characters/R2/Wang/T_QF_Wang_Uniform_BaseColor.T_QF_Wang_Uniform_BaseColor"
+      ]
+    }
+  },
+  "clips": {
+    "Idle": 3.799999952316284,
+    "Walk": 0.6666666865348816,
+    "Run": 0.6000000238418579,
+    "Jump": 1.2666666507720947,
+    "Talk": 3.133333444595337,
+    "Photo": 0.9333333373069763,
+    "Sit": 0.8666666746139526,
+    "HighFive": 1.3333333730697632,
+    "CrouchWalk": 0.800000011920929
+  },
+  "read_in_separate_ue_process": 35332,
+  "passed": true
+}

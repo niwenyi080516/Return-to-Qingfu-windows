@@ -11,6 +11,8 @@ def main():
  for src in sorted(f.glob('A_QF_*.fbx')):
   a=d['do'](src,root+'/Player',sk,True);assert a.get_editor_property('skeleton')==sk and a.get_play_length()>.1;out['clips'][src.stem]=a.get_play_length()
  assert len(out['clips'])==9
+ assert u.EditorAssetLibrary.save_loaded_asset(sk,False); assert u.EditorAssetLibrary.save_directory(root,recursive=True,only_if_is_dirty=False)
+ assert (M.parent/'Content/Qingfu/Characters/R2/Player/SK_QF_Player_Skeleton.uasset').is_file()
  (M/'r2_native_import.json').write_text(json.dumps(out,indent=2),encoding='utf8')
 try:main()
 except Exception:(M/'r2_native_import_error.txt').write_text(traceback.format_exc(),encoding='utf8');raise

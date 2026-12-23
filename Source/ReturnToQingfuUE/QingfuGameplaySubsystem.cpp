@@ -26,6 +26,7 @@
 #include "HAL/IConsoleManager.h"
 #include "InputCoreTypes.h"
 #include "Kismet/GameplayStatics.h"
+#include "Kismet/KismetSystemLibrary.h"
 #include "Misc/CommandLine.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Parse.h"
@@ -49,7 +50,7 @@
 DEFINE_LOG_CATEGORY_STATIC(LogQingfuGameplay, Log, All);
 namespace QFGameplay
 {
-enum class EPanel : uint8 { None,Map,Journal,Ni,Wang,Pair };
+enum class EPanel : uint8 { None,Map,Journal,Ni,Wang,Pair,Pause,ConfirmQuit };
 enum class EBuddy : uint8 { Idle,Follow,Wait };
 struct FPlace {FString Id,Name,Action,Line;FVector Feet=FVector::ZeroVector;float Yaw=0,Radius=0;};
 struct FTrail {FVector P;bool Low=false,Hop=false;};
@@ -104,7 +105,7 @@ struct FQingfuGameplayState
  TArray<FTrail> Trail;TOptional<FTrail> Takeoff;
  TSet<FString> Stamps;FString Goal,Topic,Text,Title,Prompt,Toast,LastClip,LastWClip;double ToastUntil=0;
  EPanel Panel=EPanel::None;EBuddy Buddy=EBuddy::Idle;
- bool bPilot=false,bData=false,bStarted=false,bNPCs=false,bSeated=false,bMetNi=false,bMetWang=false,bWangReturning=false,bNiReturning=false,bInputHeld=false,bOldCursor=false,bPhotoHidden=false,bHavePrevious=false,bSavedSeatMesh=false;
+ bool bOwnPause=false,bPilot=false,bData=false,bStarted=false,bNPCs=false,bSeated=false,bMetNi=false,bMetWang=false,bWangReturning=false,bNiReturning=false,bInputHeld=false,bOldCursor=false,bPhotoHidden=false,bHavePrevious=false,bSavedSeatMesh=false;
  bool bTransientNi=false,bTransientWang=false;int32 ClosestSeat=INDEX_NONE;float SeatYaw=0,PhotoNiYaw=0,PhotoWangYaw=0;
  EAnimationMode::Type OldSeatMode=EAnimationMode::AnimationBlueprint;TWeakObjectPtr<UAnimationAsset> OldSeatSingle;bool bOldSeatLoop=false,bOldSeatPlaying=false;float OldSeatPos=0;
  FVector OldMeshTranslation=FVector::ZeroVector;FRotator OldMeshRotation=FRotator::ZeroRotator;
@@ -263,12 +264,12 @@ void FQingfuGameplayState::Show(EPanel P)
  if(!PC.IsValid()||!Viewport())return;
  if(Panel==EPanel::Pair&&P!=EPanel::Pair)ClearView();
  if(Panel==EPanel::None){bOldCursor=PC->bShowMouseCursor;PC->SetIgnoreMoveInput(true);PC->SetIgnoreLookInput(true);bInputHeld=true;if(Player.IsValid())Player->GetCharacterMovement()->StopMovementImmediately();}
- Panel=P;SyncAudio();if(P==EPanel::Pair&&!PhotoCamera.IsValid())Photo();
+ Panel=P;if((P==EPanel::Pause||P==EPanel::ConfirmQuit)&&!UGameplayStatics::IsGamePaused(W()))bOwnPause=PC->SetPause(true);SyncAudio();if(P==EPanel::Pair&&!PhotoCamera.IsValid())Photo();
  RefreshUI();
 }
 void FQingfuGameplayState::Close()
 {
- if(Panel==EPanel::Pair)ClearView();Panel=EPanel::None;if(bInputHeld)SyncAudio();Choices.Reset();
+ if(bOwnPause&&PC.IsValid()){PC->SetPause(false);bOwnPause=false;}if(Panel==EPanel::Pair)ClearView();Panel=EPanel::None;if(bInputHeld)SyncAudio();Choices.Reset();
  if(PanelWidget&&VP.IsValid())VP->RemoveViewportWidgetContent(PanelWidget.ToSharedRef());PanelWidget.Reset();
  if(bInputHeld&&PC.IsValid()){
   PC->SetIgnoreMoveInput(false);PC->SetIgnoreLookInput(false);PC->bShowMouseCursor=bOldCursor;FInputModeGameOnly Mode;PC->SetInputMode(Mode);
@@ -278,6 +279,7 @@ void FQingfuGameplayState::Close()
 void FQingfuGameplayState::Execute(const FString& Cmd)
 {
  if(Cmd==TEXT("close")){Close();return;}
+ if(Cmd==TEXT("pause")){Show(EPanel::Pause);return;} if(Cmd==TEXT("quitConfirm")){Show(EPanel::ConfirmQuit);return;} if(Cmd==TEXT("quitDesktop")&&Panel==EPanel::ConfirmQuit){Close();UKismetSystemLibrary::QuitGame(W(),PC.Get(),EQuitPreference::Quit,false);return;}
  if(Cmd==TEXT("journal")){Show(EPanel::Journal);return;}
  if(Cmd==TEXT("map")){Show(EPanel::Map);return;}
  if(Cmd.StartsWith(TEXT("go:"))){Teleport(FCString::Atoi(*Cmd.Mid(3)));return;}
@@ -296,6 +298,8 @@ void FQingfuGameplayState::Execute(const FString& Cmd)
 void FQingfuGameplayState::MakeMenu()
 {
  Choices.Reset();Text.Reset();Title.Reset();
+ if(Panel==EPanel::Pause){Title=TEXT("游戏已暂停");Text=TEXT("重返庆附 · 按 Esc 或选择继续返回校园。");Add(TEXT("继续游戏"),TEXT("close"));Add(TEXT("退出游戏"),TEXT("quitConfirm"));return;}
+ if(Panel==EPanel::ConfirmQuit){Title=TEXT("退出到桌面？");Text=TEXT("已记录的手帐印章会保留。");Add(TEXT("取消，返回暂停菜单"),TEXT("pause"));Add(TEXT("确定退出到桌面"),TEXT("quitDesktop"));return;}
  if(Panel==EPanel::Map){
   Title=TEXT("校园地图");Text=FString::Printf(TEXT("可到达 %d 个原版地标。选地图上的编号或下方地名传送。"),Places.Num());
   for(int32 I=0;I<Places.Num();++I){const FString Label=FString::Printf(TEXT("%d · %s"),I+1,*Places[I].Name);Add(Label,TEXT("go:")+FString::FromInt(I));}
@@ -327,7 +331,7 @@ void FQingfuGameplayState::Hud()
 {
  auto* V=Viewport();if(!V||Overlay)return;VP=V;TWeakObjectPtr<UQingfuGameplaySubsystem> Weak=O;
  auto Button=[Weak](const TCHAR* Label,int32 Kind)->TSharedRef<SWidget>{
-  return SNew(SButton).IsFocusable(false).Text(FText::FromString(Label)).OnClicked_Lambda([Weak,Kind](){if(auto* S=Weak.Get()){if(Kind==0)S->Interact();else if(Kind==1)S->OpenCampusMap();else S->OpenJournal();}return FReply::Handled();});
+  return SNew(SButton).IsFocusable(false).Text(FText::FromString(Label)).OnClicked_Lambda([Weak,Kind](){if(auto* S=Weak.Get()){if(Kind==0)S->Interact();else if(Kind==1)S->OpenCampusMap();else if(Kind==2) S->OpenJournal();else if(S->State)S->State->Show(EPanel::Pause);}return FReply::Handled();});
  };
  Overlay=SNew(SOverlay).Visibility_Lambda([Weak](){auto* S=Weak.Get();return S&&S->State&&!S->IsMenuOpen()?EVisibility::SelfHitTestInvisible:EVisibility::Collapsed;})
  +SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Bottom).Padding(18,0,0,25)
@@ -337,7 +341,7 @@ void FQingfuGameplayState::Hud()
  +SVerticalBox::Slot().AutoHeight().Padding(0,4,0,0)[SNew(SHorizontalBox)
  +SHorizontalBox::Slot().AutoWidth()[Button(TEXT("E 互动"),0)]
  +SHorizontalBox::Slot().AutoWidth().Padding(4,0)[Button(TEXT("M 地图"),1)]
- +SHorizontalBox::Slot().AutoWidth()[Button(TEXT("J 手帐"),2)]]]];
+ +SHorizontalBox::Slot().AutoWidth()[Button(TEXT("J 手帐"),2)]+SHorizontalBox::Slot().AutoWidth().Padding(4,0)[Button(TEXT("Esc 暂停"),3)]]]];
  V->AddViewportWidgetContent(Overlay.ToSharedRef(),20);
 }
 void FQingfuGameplayState::RefreshUI()
@@ -373,7 +377,7 @@ void FQingfuGameplayState::RefreshUI()
  }
  Body->AddSlot().FillHeight(1)[Scroll];Body->AddSlot().AutoHeight().Padding(6)[SNew(STextBlock).Text(FText::FromString(TEXT("数字 1–9 选择 · Esc / 手柄 B 返回")))];
  TSharedRef<SPanelKeys> Keys=SNew(SPanelKeys)[SNew(SBorder).Padding(12).BorderBackgroundColor(FLinearColor(.055f,.07f,.085f,.97f))[Body]];
- Keys->KeyHandler=[Weak](FKey K){auto* S=Weak.Get();if(!S||!S->State)return false;if(K==EKeys::Escape||K==EKeys::Gamepad_FaceButton_Right){S->ClosePanel();return true;}const int32 I=Digit(K);if(I!=INDEX_NONE){S->Choose(I);return true;}if(K==EKeys::M){if(S->State->Panel==EPanel::Map)S->ClosePanel();else S->OpenCampusMap();return true;}if(K==EKeys::J){if(S->State->Panel==EPanel::Journal)S->ClosePanel();else S->OpenJournal();return true;}return false;};
+ Keys->KeyHandler=[Weak](FKey K){auto* S=Weak.Get();if(!S||!S->State)return false;if(K==EKeys::Escape||K==EKeys::Gamepad_FaceButton_Right){if(S->State->Panel==EPanel::ConfirmQuit)S->State->Show(EPanel::Pause);else S->ClosePanel();return true;}if((S->State->Panel==EPanel::Pause||S->State->Panel==EPanel::ConfirmQuit)&&(K==EKeys::M||K==EKeys::J))return true;const int32 I=Digit(K);if(I!=INDEX_NONE){S->Choose(I);return true;}if(K==EKeys::M){if(S->State->Panel==EPanel::Map)S->ClosePanel();else S->OpenCampusMap();return true;}if(K==EKeys::J){if(S->State->Panel==EPanel::Journal)S->ClosePanel();else S->OpenJournal();return true;}return false;};
  PanelWidget=SNew(SOverlay)+SOverlay::Slot().HAlign(Panel==EPanel::Pair?HAlign_Right:HAlign_Center).VAlign(VAlign_Center)
  [SNew(SScaleBox).Stretch(EStretch::ScaleToFit).StretchDirection(EStretchDirection::DownOnly)[SNew(SBox).WidthOverride(Panel==EPanel::Pair?330.f:610.f).HeightOverride(Panel==EPanel::Pair?255.f:650.f)[Keys]]];
  V->AddViewportWidgetContent(PanelWidget.ToSharedRef(),70);FInputModeGameAndUI Mode;Mode.SetWidgetToFocus(Keys);Mode.SetHideCursorDuringCapture(false);PC->SetInputMode(Mode);PC->bShowMouseCursor=true;
@@ -388,6 +392,7 @@ void FQingfuGameplayState::Update(float Dt)
  if(bHavePrevious&&FVector::Dist(F,PreviousPlayerFoot)>3000){if(bSeated)Stand();Home();Close();}PreviousPlayerFoot=F;bHavePrevious=true;
  Follow(FMath::Min(.1f,Dt));
  if(Panel!=EPanel::None)return;
+ if(C->WasInputKeyJustPressed(EKeys::Escape)||C->WasInputKeyJustPressed(EKeys::Gamepad_Special_Right)){Show(EPanel::Pause);return;}
  if(C->WasInputKeyJustPressed(EKeys::E)||C->WasInputKeyJustPressed(EKeys::Gamepad_FaceButton_Left)){O->Interact();return;}
  if(C->WasInputKeyJustPressed(EKeys::M)||C->WasInputKeyJustPressed(EKeys::Gamepad_DPad_Up)){O->OpenCampusMap();return;}
  if(C->WasInputKeyJustPressed(EKeys::J)||C->WasInputKeyJustPressed(EKeys::Gamepad_DPad_Left)){O->OpenJournal();return;}
