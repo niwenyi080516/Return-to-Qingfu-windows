@@ -4,10 +4,12 @@ P=Path(__file__).resolve().parents[1];M=P/'Migration'
 archive=sys.argv[1] if len(sys.argv)>1 else 'Campus-FirstPlayable-Windows'
 if archive not in ('Campus-FirstPlayable-Windows','Campus-Blender-Windows'):raise RuntimeError('Unknown approved build')
 base=P/'Builds'/archive/'Windows';exe=base/'ReturnToQingfuUE.exe';assert exe.exists()
-proof=M/'Proof'/archive;proof.mkdir(exist_ok=True,parents=True)
+proof=M/'Proof'/(archive+({'1':'-ShadowFinal','2':'-SurfaceFinal'}.get(os.environ.get('QF_FINAL_PROOF'),'')));proof.mkdir(exist_ok=True,parents=True)
 routes=sys.argv[2:] if len(sys.argv)>2 else ['NorthPlaza','SouthTrack','NorthCourt','WestPassage','WestBuildings'];assert set(routes)<=set(['NorthPlaza','SouthTrack','NorthCourt','WestPassage','WestBuildings'])
 report={}
 for route in routes:
+ guard=subprocess.run(['powershell','-NoProfile','-Command',"@(Get-CimInstance Win32_Process -Filter \"Name='ReturnToQingfuUE.exe'\" | Where-Object {$_.CommandLine -notmatch 'QingfuBench|QFCampusUXTest'}).Count"],capture_output=True,text=True,creationflags=subprocess.CREATE_NO_WINDOW)
+ if guard.returncode!=0 or guard.stdout.strip()!='0': raise RuntimeError('User may be playing: leaving process untouched and stopping GPU measurement.')
  target=proof/route;target.mkdir(exist_ok=True)
  cmd=[str(exe),'-QingfuBench','-RenderOffScreen','-Unattended','-NoSplash','-NoP4','-NoSound','-windowed','-ForceRes','-ResX=1920','-ResY=1080','-NoVSync',
  '-ExecCmds=t.MaxFPS 0,r.VSync 0,t.IdleWhenNotForeground 0,r.DynamicRes.OperationMode 0,sg.ViewDistanceQuality 2,sg.AntiAliasingQuality 2,sg.ShadowQuality 2,sg.GlobalIlluminationQuality 2,sg.ReflectionQuality 2,sg.PostProcessQuality 2,sg.TextureQuality 2,sg.EffectsQuality 2,sg.FoliageQuality 2,sg.ShadingQuality 2,r.ScreenPercentage 100','-AbsLog='+str(target/'native.log')]

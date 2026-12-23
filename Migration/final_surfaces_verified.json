@@ -1,0 +1,105 @@
+{
+  "verified": true,
+  "native_cooked_map": "CampusDesktop_Blender_Final",
+  "review": "Manual review of both unaltered cooked-game route screenshots. Native paired images; former gray default grid replaced by sports pitch stripes/lines and actual colored surrounding sports surfaces. No synthetic after-image.",
+  "regions": {
+    "NorthCourt": {
+      "01-spawn": {
+        "before": {
+          "grass_cov_lower": 0.0,
+          "green_pixels": 9165,
+          "red_tone_pixels": 7706,
+          "light_neutral_pixels": 19479,
+          "size": [
+            1920,
+            1080
+          ]
+        },
+        "after": {
+          "grass_cov_lower": 0.9460461646480604,
+          "green_pixels": 1006008,
+          "red_tone_pixels": 14177,
+          "light_neutral_pixels": 61861,
+          "size": [
+            1920,
+            1080
+          ]
+        },
+        "grass_delta": 0.9460461646480604
+      },
+      "02-route": {
+        "before": {
+          "grass_cov_lower": 0.0,
+          "green_pixels": 23668,
+          "red_tone_pixels": 7191,
+          "light_neutral_pixels": 14021,
+          "size": [
+            1920,
+            1080
+          ]
+        },
+        "after": {
+          "grass_cov_lower": 1.0,
+          "green_pixels": 1049308,
+          "red_tone_pixels": 22877,
+          "light_neutral_pixels": 13855,
+          "size": [
+            1920,
+            1080
+          ]
+        },
+        "grass_delta": 1.0
+      },
+      "fallback_mats": 0
+    },
+    "SouthTrack": {
+      "01-spawn": {
+        "before": {
+          "grass_cov_lower": 0.0,
+          "green_pixels": 2587,
+          "red_tone_pixels": 7251,
+          "light_neutral_pixels": 20214,
+          "size": [
+            1920,
+            1080
+          ]
+        },
+        "after": {
+          "grass_cov_lower": 0.9998098414370137,
+          "green_pixels": 1043791,
+          "red_tone_pixels": 24238,
+          "light_neutral_pixels": 21164,
+          "size": [
+            1920,
+            1080
+          ]
+        },
+        "grass_delta": 0.9998098414370137
+      },
+      "02-route": {
+        "before": {
+          "grass_cov_lower": 0.0,
+          "green_pixels": 6308,
+          "red_tone_pixels": 8735,
+          "light_neutral_pixels": 21001,
+          "size": [
+            1920,
+            1080
+          ]
+        },
+        "after": {
+          "grass_cov_lower": 1.0,
+          "green_pixels": 956628,
+          "red_tone_pixels": 74203,
+          "light_neutral_pixels": 24351,
+          "size": [
+            1920,
+            1080
+          ]
+        },
+        "grass_delta": 1.0
+      },
+      "fallback_mats": 0
+    }
+  }
+}

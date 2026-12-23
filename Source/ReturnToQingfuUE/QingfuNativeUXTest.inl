@@ -41,7 +41,7 @@ static void QFTestGameplay(UQingfuGameplaySubsystem* O,FQingfuGameplayState& S) 
        bool Ok=St2.Panel==QFGameplay::EPanel::Pause;Sub2->Choose(0);Ok=Ok&&St2.Panel==QFGameplay::EPanel::None&&!UGameplayStatics::IsGamePaused(St2.W());Out->SetBoolField(TEXT("cancel_quit_and_resume"),Ok);if(!Ok)Failed++;
       }return false;}),1.f);
     }return false;}),1.f);Next=T+3.3;break;}
- case 14:{Out->SetNumberField(TEXT("failures"),Failed);Out->SetStringField(TEXT("map"),W->GetMapName());Out->SetStringField(TEXT("final_state"),O->DescribeState());FString Json;auto Writer=TJsonWriterFactory<>::Create(&Json);FJsonSerializer::Serialize(Out.ToSharedRef(),Writer);FFileHelper::SaveStringToFile(Json,*(Dir/TEXT("real-gameplay.json")),FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM);S.PC->ConsoleCommand(TEXT("quit"));break;}
+ case 14:{S.Show(QFGameplay::EPanel::Pause);O->Choose(1);const bool FinalConfirm=S.Panel==QFGameplay::EPanel::ConfirmQuit&&UGameplayStatics::IsGamePaused(W);if(!FinalConfirm)Failed++;Out->SetBoolField(TEXT("actual_menu_confirm_selected"),FinalConfirm);Out->SetNumberField(TEXT("failures"),Failed);Out->SetStringField(TEXT("map"),W->GetMapName());Out->SetStringField(TEXT("final_state"),O->DescribeState());FString Json;auto Writer=TJsonWriterFactory<>::Create(&Json);FJsonSerializer::Serialize(Out.ToSharedRef(),Writer);FFileHelper::SaveStringToFile(Json,*(Dir/TEXT("real-gameplay.json")),FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM);if(FinalConfirm){UE_LOG(LogQingfuGameplay,Display,TEXT("QF_FINAL_UI_QUIT selecting confirm option through the actual game menu"));O->Choose(1);}else{S.PC->ConsoleCommand(TEXT("quit"));}break;}
  default:break;
  }
 }

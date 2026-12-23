@@ -1,0 +1,208 @@
+{
+  "generated_utc": "2026-12-23T16:36:43.767527+00:00",
+  "platform": "Win64 packaged Development, UE 5.9.0 D3D12, RTX 5060 Laptop",
+  "project_source_commit": "a6d0825",
+  "map": "/Game/Qingfu/Maps/CampusDesktop_Blender_Final",
+  "surface_verification": {
+    "verified": true,
+    "native_cooked_map": "CampusDesktop_Blender_Final",
+    "review": "Manual review of both unaltered cooked-game route screenshots. Native paired images; former gray default grid replaced by sports pitch stripes/lines and actual colored surrounding sports surfaces. No synthetic after-image.",
+    "regions": {
+      "NorthCourt": {
+        "01-spawn": {
+          "before": {
+            "grass_cov_lower": 0.0,
+            "green_pixels": 9165,
+            "red_tone_pixels": 7706,
+            "light_neutral_pixels": 19479,
+            "size": [
+              1920,
+              1080
+            ]
+          },
+          "after": {
+            "grass_cov_lower": 0.9460461646480604,
+            "green_pixels": 1006008,
+            "red_tone_pixels": 14177,
+            "light_neutral_pixels": 61861,
+            "size": [
+              1920,
+              1080
+            ]
+          },
+          "grass_delta": 0.9460461646480604
+        },
+        "02-route": {
+          "before": {
+            "grass_cov_lower": 0.0,
+            "green_pixels": 23668,
+            "red_tone_pixels": 7191,
+            "light_neutral_pixels": 14021,
+            "size": [
+              1920,
+              1080
+            ]
+          },
+          "after": {
+            "grass_cov_lower": 1.0,
+            "green_pixels": 1049308,
+            "red_tone_pixels": 22877,
+            "light_neutral_pixels": 13855,
+            "size": [
+              1920,
+              1080
+            ]
+          },
+          "grass_delta": 1.0
+        },
+        "fallback_mats": 0
+      },
+      "SouthTrack": {
+        "01-spawn": {
+          "before": {
+            "grass_cov_lower": 0.0,
+            "green_pixels": 2587,
+            "red_tone_pixels": 7251,
+            "light_neutral_pixels": 20214,
+            "size": [
+              1920,
+              1080
+            ]
+          },
+          "after": {
+            "grass_cov_lower": 0.9998098414370137,
+            "green_pixels": 1043791,
+            "red_tone_pixels": 24238,
+            "light_neutral_pixels": 21164,
+            "size": [
+              1920,
+              1080
+            ]
+          },
+          "grass_delta": 0.9998098414370137
+        },
+        "02-route": {
+          "before": {
+            "grass_cov_lower": 0.0,
+            "green_pixels": 6308,
+            "red_tone_pixels": 8735,
+            "light_neutral_pixels": 21001,
+            "size": [
+              1920,
+              1080
+            ]
+          },
+          "after": {
+            "grass_cov_lower": 1.0,
+            "green_pixels": 956628,
+            "red_tone_pixels": 74203,
+            "light_neutral_pixels": 24351,
+            "size": [
+              1920,
+              1080
+            ]
+          },
+          "grass_delta": 1.0
+        },
+        "fallback_mats": 0
+      }
+    }
+  },
+  "physical_rendering": "VSM enabled; directional bias +0.5; native Lumen; sun 78000 lux; EV cache shift 8",
+  "package_exe": "C:\\Users\\niwenyi\\Documents\\Unreal Projects\\ReturnToQingfuUE\\Builds\\Campus-Blender-Windows\\Windows\\ReturnToQingfuUE.exe",
+  "launch_shortcut": "C:\\Users\\niwenyi\\Desktop\\重返庆附.lnk",
+  "files": [
+    {
+      "path": "Builds/Campus-Blender-Windows/Windows/ReturnToQingfuUE.exe",
+      "bytes": 174080,
+      "sha256": "796e3e7af135cd359ce77493bf9ccde931f1f048b668407bc35f450b3de801a4"
+    },
+    {
+      "path": "Builds/Campus-Blender-Windows/Windows/ReturnToQingfuUE/Binaries/Win64/ReturnToQingfuUE.exe",
+      "bytes": 367464448,
+      "sha256": "0d0443c9538c70a1beb427f65cd508884c9d88569c0b55c113f669e7dc8774cf"
+    },
+    {
+      "path": "Builds/Campus-Blender-Windows/Windows/ReturnToQingfuUE/Content/Paks/global.utoc",
+      "bytes": 902,
+      "sha256": "f47ba3b8497369bca9e995c03fe78147e59365ac38967c678a62e511ff4e942d"
+    },
+    {
+      "path": "Builds/Campus-Blender-Windows/Windows/ReturnToQingfuUE/Content/Paks/ReturnToQingfuUE-Windows.utoc",
+      "bytes": 1113344,
+      "sha256": "bbc34b502709779c296080a5008ebd923788b3bc057a9f07e7a71ccff1464449"
+    }
+  ],
+  "source_static_mesh_ids": 2240,
+  "source_placements": 85580,
+  "new_blender_types": 1858,
+  "retained_verified_blender_types": 382,
+  "correct_native_source_coverage": true,
+  "five_real_packaged_routes": {
+    "NorthPlaza": {
+      "mean_fps": 88.1,
+      "p95_ms": 13.78,
+      "median_gpu_ms": 10.35,
+      "vsm_startup_warnings": 1
+    },
+    "NorthCourt": {
+      "mean_fps": 96.63,
+      "p95_ms": 12.97,
+      "median_gpu_ms": 9.21,
+      "vsm_startup_warnings": 0
+    },
+    "WestBuildings": {
+      "mean_fps": 85.14,
+      "p95_ms": 14.39,
+      "median_gpu_ms": 10.62,
+      "vsm_startup_warnings": 0
+    },
+    "SouthTrack": {
+      "mean_fps": 88.5,
+      "p95_ms": 13.56,
+      "median_gpu_ms": 10.07,
+      "vsm_startup_warnings": 0
+    },
+    "WestPassage": {
+      "mean_fps": 100.59,
+      "p95_ms": 12.28,
+      "median_gpu_ms": 8.61,
+      "vsm_startup_warnings": 0
+    }
+  },
+  "three_characters_38_bones": true,
+  "gameplay_failures": 0,
+  "gameplay_queue_warnings": 1,
+  "gameplay_proof": "Migration/Proof/Campus-Blender-Windows/Gameplay-SurfaceFinal/checked-gameplay-audio.json",
+  "audio_dbfs_peak": -32.54540882082786,
+  "checks": {
+    "configuration_loaded_on_every_route": true,
+    "real_play_confirm_quit": true,
+    "no_audio_clipping": true,
+    "no_cooked_material_fallback_on_all_five_routes": true
+  },
+  "evidence": [
+    "Migration/Proof/Campus-Blender-Windows-SurfaceFinal/verified-routes.json",
+    "Migration/Proof/Campus-Blender-Windows-SurfaceFinal/01-same-camera-before-after.jpg",
+    "Migration/final_native_source_readback.csv",
+    "Migration/r2_fresh_disk_readback.json"
+  ],
+  "portable_archive": {
+    "file": "ReturnToQingfu-Windows-Blender.zip",
+    "bytes": 674898402,
+    "files": 45,
+    "sha256": "f25896562839bc1a9bd154a25fbf1c4eb66395413e4592ff27bc559a5e65bf66",
+    "excludes": [
+      "debug symbols",
+      "automatic test artifacts",
+      "local save data"
+    ]
+  },
+  "limits": [
+    "No Android or iOS build",
+    "Web and native save states do not sync",
+    "Not every seat or dialogue branch manually tested",
+    "No blanket claim of all-time 60fps",
+    "Some web dynamic gates and flags not animated in this build"
+  ]
+}

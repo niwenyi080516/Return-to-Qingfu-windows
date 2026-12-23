@@ -1,0 +1,11 @@
+{
+  "file": "ReturnToQingfu-Windows-Blender.zip",
+  "bytes": 674898402,
+  "files": 45,
+  "sha256": "f25896562839bc1a9bd154a25fbf1c4eb66395413e4592ff27bc559a5e65bf66",
+  "excludes": [
+    "debug symbols",
+    "automatic test artifacts",
+    "local save data"
+  ]
+}

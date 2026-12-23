@@ -2,11 +2,12 @@ from pathlib import Path
 import subprocess,shutil,json,wave,math,time,sys,os
 import numpy as np
 from PIL import Image
-p=Path(__file__).resolve().parents[1];m=p/'Migration';b=p/'Builds'/'Campus-Blender-Windows'/'Windows';mode=next((s for s in sys.argv if s.startswith('--probe-')),'');probe=bool(mode);proof=m/'Proof'/'Campus-Blender-Windows'/({'--probe-shadow-audio':'Gameplay-ShadowAudioProbe','--probe-cascades':'Gameplay-Cascades','--probe-coarservsm':'Gameplay-VSMHigh'}.get(mode,'Gameplay'));proof.mkdir(parents=True,exist_ok=True)
+p=Path(__file__).resolve().parents[1];m=p/'Migration';b=p/'Builds'/'Campus-Blender-Windows'/'Windows';mode=next((s for s in sys.argv if (s.startswith('--probe-') or s in ('--final','--surface-final'))),'');probe=bool(mode);proof=m/'Proof'/'Campus-Blender-Windows'/({'--surface-final':'Gameplay-SurfaceFinal','--final':'Gameplay-Final','--probe-shadow-audio':'Gameplay-ShadowAudioProbe','--probe-cascades':'Gameplay-Cascades','--probe-coarservsm':'Gameplay-VSMHigh'}.get(mode,'Gameplay'));proof.mkdir(parents=True,exist_ok=True)
 exe=b/'ReturnToQingfuUE.exe';assert exe.is_file()
 start=time.time()
 args=[str(exe),'-QFCampusUXTest','-RenderOffScreen','-Unattended','-NoP4','-NoSplash','-windowed','-ForceRes','-ResX=1920','-ResY=1080','-NoVSync','-ExecCmds=t.MaxFPS 60,r.VSync 0,t.IdleWhenNotForeground 0','-AbsLog='+str(proof/'native-gameplay.log')]
-if probe:args+=['-ini:Engine:[Audio]:UnfocusedVolumeMultiplier=1.0','-ini:Engine:[SystemSettings]:r.Shadow.Virtual.NonNanite.IncludeInCoarsePages=0','-ini:Engine:[SystemSettings]:r.Shadow.Virtual.MarkCoarsePagesDirectional=0']
+if mode in ('--final','--surface-final'):args+=['-ini:Engine:[Audio]:UnfocusedVolumeMultiplier=1.0']
+if probe and mode not in ('--final','--surface-final'):args+=['-ini:Engine:[Audio]:UnfocusedVolumeMultiplier=1.0','-ini:Engine:[SystemSettings]:r.Shadow.Virtual.NonNanite.IncludeInCoarsePages=0','-ini:Engine:[SystemSettings]:r.Shadow.Virtual.MarkCoarsePagesDirectional=0']
 if mode=='--probe-cascades':args+=['-ini:Engine:[SystemSettings]:r.Shadow.Virtual.Enable=0']
 if mode=='--probe-coarservsm':args+=['-ini:Engine:[SystemSettings]:r.Shadow.Virtual.ResolutionLodBiasDirectional=0.5','-ini:Engine:[SystemSettings]:r.Shadow.Virtual.ResolutionLodBiasDirectionalMoving=0.5']
 proc=subprocess.Popen(args,cwd=b,creationflags=subprocess.CREATE_NO_WINDOW)
