@@ -1,0 +1,10 @@
+{
+  "map": "/Game/Qingfu/Maps/CampusDesktop_Blender",
+  "rows": 5863,
+  "native_batches": 204,
+  "old_proxies_hidden": [
+    "QF_M1758",
+    "QF_M1801",
+    "QF_M1802"
+  ]
+}
