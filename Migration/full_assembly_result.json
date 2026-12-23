@@ -1,0 +1,12 @@
+{
+  "static_actors": 2171,
+  "hism_actors": 1420,
+  "placements": 85580,
+  "curb_tints": 10573,
+  "prototype_count": 2240,
+  "map": "/Game/Qingfu/Maps/CampusDesktop",
+  "static_plus_fixed_npc_boxes": 3490,
+  "terrain_triangles": 41505,
+  "source": "c2ff7fa6dadc5aa6b29066431147be08809b677c3517d6ad571615d87f238ecc",
+  "note": "base native full-campus map; native gameplay/visual route tests required"
+}

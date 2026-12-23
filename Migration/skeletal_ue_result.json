@@ -1,0 +1,50 @@
+{
+  "player": "/Game/Qingfu/Characters/Player/SK_QF_Player.SK_QF_Player",
+  "skeleton": "/Game/Qingfu/Characters/Player/SK_QF_Player_Skeleton.SK_QF_Player_Skeleton",
+  "materials": [
+    "M_QF_Player_Uniform",
+    "M_QF_Player_Schoolcrest",
+    "M_QF_Player_PlayerHead",
+    "M_QF_Player_PlayerHair"
+  ],
+  "animations": {
+    "A_QF_Idle": {
+      "path": "/Game/Qingfu/Characters/Player/A_QF_Idle.A_QF_Idle",
+      "seconds": 3.799999952316284
+    },
+    "A_QF_Walk": {
+      "path": "/Game/Qingfu/Characters/Player/A_QF_Walk.A_QF_Walk",
+      "seconds": 0.6666666865348816
+    },
+    "A_QF_Run": {
+      "path": "/Game/Qingfu/Characters/Player/A_QF_Run.A_QF_Run",
+      "seconds": 0.6000000238418579
+    },
+    "A_QF_Jump": {
+      "path": "/Game/Qingfu/Characters/Player/A_QF_Jump.A_QF_Jump",
+      "seconds": 1.2666666507720947
+    },
+    "A_QF_CrouchWalk": {
+      "path": "/Game/Qingfu/Characters/Player/A_QF_CrouchWalk.A_QF_CrouchWalk",
+      "seconds": 0.800000011920929
+    },
+    "A_QF_HighFive": {
+      "path": "/Game/Qingfu/Characters/Player/A_QF_HighFive.A_QF_HighFive",
+      "seconds": 1.3333333730697632
+    },
+    "A_QF_Photo": {
+      "path": "/Game/Qingfu/Characters/Player/A_QF_Photo.A_QF_Photo",
+      "seconds": 0.9333333373069763
+    },
+    "A_QF_Sit": {
+      "path": "/Game/Qingfu/Characters/Player/A_QF_Sit.A_QF_Sit",
+      "seconds": 0.8666666746139526
+    },
+    "A_QF_Talk": {
+      "path": "/Game/Qingfu/Characters/Player/A_QF_Talk.A_QF_Talk",
+      "seconds": 3.133333444595337
+    }
+  },
+  "SK_QF_Ni": "/Game/Qingfu/Characters/Ni/SK_QF_Ni.SK_QF_Ni",
+  "SK_QF_Wang": "/Game/Qingfu/Characters/Wang/SK_QF_Wang.SK_QF_Wang"
+}
