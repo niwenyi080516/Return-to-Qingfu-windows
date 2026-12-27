@@ -1,0 +1,82 @@
+{
+  "GD_Bole_Bark": {
+    "asset": "/Game/Qingfu/GreenDetail/Import/GD_Bole_Bark/StaticMeshes/GD_Bole_Bark.GD_Bole_Bark",
+    "tris": 932,
+    "halfExtentCm": [
+      89.16327285766602,
+      86.15064239501953,
+      50.0
+    ],
+    "material": "M_GD_Pigment"
+  },
+  "GD_Bole_Washed": {
+    "asset": "/Game/Qingfu/GreenDetail/Import/GD_Bole_Washed/StaticMeshes/GD_Bole_Washed.GD_Bole_Washed",
+    "tris": 884,
+    "halfExtentCm": [
+      102.66891479492188,
+      104.9489631652832,
+      50.0
+    ],
+    "material": "M_GD_Pigment"
+  },
+  "GD_Shrub_Clipped0": {
+    "asset": "/Game/Qingfu/GreenDetail/Import/GD_Shrub_Clipped0/StaticMeshes/GD_Shrub_Clipped0.GD_Shrub_Clipped0",
+    "tris": 12364,
+    "halfExtentCm": [
+      117.91641998291016,
+      112.42854690551758,
+      86.53362274169922
+    ],
+    "material": "M_GD_Privet"
+  },
+  "GD_Shrub_Clipped1": {
+    "asset": "/Game/Qingfu/GreenDetail/Import/GD_Shrub_Clipped1/StaticMeshes/GD_Shrub_Clipped1.GD_Shrub_Clipped1",
+    "tris": 12584,
+    "halfExtentCm": [
+      110.65481948852539,
+      115.90401077270508,
+      84.2704849243164
+    ],
+    "material": "M_GD_Privet"
+  },
+  "GD_Shrub_Loose0": {
+    "asset": "/Game/Qingfu/GreenDetail/Import/GD_Shrub_Loose0/StaticMeshes/GD_Shrub_Loose0.GD_Shrub_Loose0",
+    "tris": 10428,
+    "halfExtentCm": [
+      117.72981262207031,
+      117.07070922851562,
+      72.8723087310791
+    ],
+    "material": "M_GD_Privet"
+  },
+  "GD_Shrub_Loose1": {
+    "asset": "/Game/Qingfu/GreenDetail/Import/GD_Shrub_Loose1/StaticMeshes/GD_Shrub_Loose1.GD_Shrub_Loose1",
+    "tris": 10472,
+    "halfExtentCm": [
+      118.32386016845703,
+      116.11980819702148,
+      75.20083045959473
+    ],
+    "material": "M_GD_Privet"
+  },
+  "GD_Bloom": {
+    "asset": "/Game/Qingfu/GreenDetail/Import/GD_Bloom/StaticMeshes/GD_Bloom.GD_Bloom",
+    "tris": 534,
+    "halfExtentCm": [
+      12.215025424957275,
+      8.772969722747803,
+      14.34330940246582
+    ],
+    "material": "M_GD_Pigment"
+  },
+  "GD_Turf": {
+    "asset": "/Game/Qingfu/GreenDetail/Import/GD_Turf/StaticMeshes/GD_Turf.GD_Turf",
+    "tris": 7776,
+    "halfExtentCm": [
+      51.76897048950195,
+      51.82216453552246,
+      1.7497071027755737
+    ],
+    "material": "M_GD_Turf"
+  }
+}

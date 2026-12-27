@@ -1,6 +1,8 @@
 # 重返庆附 · Windows 桌面版
 
-《重返庆附》的 Unreal Engine 5.9 原生桌面工程。主关卡：`Content/Qingfu/Maps/CampusDesktop_Blender_Final.umap`。
+《重返庆附》的 Unreal Engine 5.9 原生桌面工程。主关卡为 `Content/Qingfu/Maps/CampusDesktop_Blender_PhysicalFinish.umap`。
+
+高画质和极高画质默认启用[近景植被与足球场](Migration/GreenDetail/README.md)。进入游戏后可通过控制台 `qf.GreenDetail 0` 和 `qf.GreenDetail 2` 在同一机位对比，`qf.GreenDetail 1` 恢复按植被质量自动选择。
 
 ## 本地开发
 
