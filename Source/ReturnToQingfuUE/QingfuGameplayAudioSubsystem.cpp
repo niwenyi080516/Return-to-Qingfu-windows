@@ -1,5 +1,6 @@
 #include "QingfuGameplayAudioSubsystem.h"
 #include "QingfuGameplayAudioMath.h"
+#include "QingfuStudentAnim.h"
 #include "Camera/PlayerCameraManager.h"
 #include "Components/AudioComponent.h"
 #include "Components/CapsuleComponent.h"
@@ -44,7 +45,7 @@ bool UQingfuGameplayAudioSubsystem::CampusMap() const
     const FString N=W->GetMapName();return N.Contains(TEXT("CampusDesktop"))||N.Contains(TEXT("NorthPlaza"));
 }
 void UQingfuGameplayAudioSubsystem::SetCompanionActor(ACharacter* C){if(Companion.Get()!=C){Companion=C;CompanionTrack=FGait{};}}
-void UQingfuGameplayAudioSubsystem::SetMenuDucked(bool bIn){bDucked=bIn;}
+void UQingfuGameplayAudioSubsystem::SetMenuDucked(bool bIn){bDucked=bIn;NextBedSample=0.;}
 void UQingfuGameplayAudioSubsystem::SetListenerSeated(bool bIn){bSeated=bIn;}
 void UQingfuGameplayAudioSubsystem::SetCampusAudioLevels(float M,float A){
     Master=FMath::IsFinite(M)?FMath::Clamp(M,0.f,1.f):0.f;Wind=FMath::IsFinite(A)?FMath::Clamp(A,0.f,1.f):0.f;
@@ -110,7 +111,14 @@ void UQingfuGameplayAudioSubsystem::Emit(ACharacter* C,FGait& Track,bool bSelf,b
     const float D=float(FVector::Distance(Eye,At)*.01),Transfer=QingfuAudioMath::DistanceGain(D,bSelf);if(Transfer<.012f)return;
     const float Volume=Master*Profile.Gain*Transfer*FMath::FRandRange(.95f,1.f);
     const float Rate=Profile.Rate*FMath::FRandRange(.985f,1.015f);
-    const float Cut=Profile.Cut/(bSelf?1.f:1.f+.035f*D);
+    float Cut=Profile.Cut/(bSelf?1.f:1.f+.035f*D);
+    if(!bSelf&&D>1.5f){
+        // One trace per audible companion contact, never a trace per voice per frame.
+        FCollisionQueryParams Query(SCENE_QUERY_STAT(QingfuFootOcclusion),false,C);
+        if(const auto* PC=GetWorld()->GetFirstPlayerController())Query.AddIgnoredActor(PC->GetPawn());
+        if(GetWorld()->LineTraceTestByChannel(Eye,At+FVector(0,0,85),ECC_Visibility,Query))
+            Cut=FMath::Min(Cut,1750.f);
+    }
     USoundWave* W=NextTake(FName(G.Id),G.Count);if(!W)return;
     ActiveSteps.RemoveAll([](const TObjectPtr<UAudioComponent>& V){return !IsValid(V.Get())||!V->IsPlaying();});
     if(ActiveSteps.Num()>=8){if(auto* Old=ActiveSteps[0].Get())Old->Stop();ActiveSteps.RemoveAt(0);}
@@ -119,14 +127,29 @@ void UQingfuGameplayAudioSubsystem::Emit(ACharacter* C,FGait& Track,bool bSelf,b
 void UQingfuGameplayAudioSubsystem::Advance(ACharacter* C,FGait& T,bool bSelf,float Dt){
     if(!C||!C->GetCharacterMovement()){T=FGait{};return;}
     auto* Move=C->GetCharacterMovement();const FVector Loc=C->GetActorLocation();const bool Ground=Move->IsMovingOnGround();
-    if(!T.bValid||T.Actor.Get()!=C){T=FGait{};T.Actor=C;T.bValid=true;T.Previous=Loc;T.bGround=Ground;return;}
+    const auto* Native=C->GetMesh()?Cast<UQingfuStudentAnim>(C->GetMesh()->GetAnimInstance()):nullptr;
+    const uint32 Contact=Native?Native->ContactSerial:0;
+    if(!T.bValid||T.Actor.Get()!=C){T=FGait{};T.Actor=C;T.bValid=true;T.Previous=Loc;T.bGround=Ground;T.LastContact=Contact;return;}
+    const bool bNewContact=Contact!=T.LastContact;
+    T.LastContact=Contact; // Consume even while ducked or seated. Never replay stale contacts.
     const float Dx=FVector::Dist2D(Loc,T.Previous)*.01;T.Previous=Loc;
     const bool Before=T.bGround;T.bGround=Ground;
     if(!Ground){T.FallSpeed=FMath::Max(T.FallSpeed,float(-C->GetVelocity().Z*.01));T.Phase=0;return;}
     const float Impact=T.FallSpeed;T.FallSpeed=0;
     if(Dt<.001f||Dt>.20f||Dx>3.f||bDucked||(bSelf&&bSeated)){T.Phase=0;return;}
     const float Speed=Dx/Dt;if(!Before&&Impact>3.f){T.LastLand=GetWorld()->GetTimeSeconds();Emit(C,T,bSelf,true,false,Speed,Impact/5.5f);return;}
-    if(Speed<=.08f||Speed>14.f||NotifyActors.Contains(TWeakObjectPtr<ACharacter>(C)))return;
+    if(NotifyActors.Contains(TWeakObjectPtr<ACharacter>(C))||GetWorld()->GetTimeSeconds()-T.LastLand<.14)return;
+    if(Native){
+        if(!bNewContact||Native->GroundSpeedMps<=.08f||Native->GroundSpeedMps>=14.f)return;
+        static const FName LeftFoot(TEXT("FootL")),RightFoot(TEXT("FootR"));
+        const FName Bone=Native->bContactRight?RightFoot:LeftFoot;
+        FVector Point;
+        const bool HasBone=C->GetMesh()->DoesSocketExist(Bone);
+        if(HasBone)Point=C->GetMesh()->GetSocketLocation(Bone);
+        Emit(C,T,bSelf,false,Native->bContactRight,Native->GroundSpeedMps,0.f,HasBone?&Point:nullptr);
+        return;
+    }
+    if(Speed<=.08f||Speed>14.f)return;
     const float Step=QingfuAudioMath::StepLengthM(Speed,C->bIsCrouched);
     T.Phase+=Dx/Step;if(T.Phase>=1.){T.Phase-=double(FMath::FloorToInt(T.Phase));T.bRight=!T.bRight;Emit(C,T,bSelf,false,T.bRight,Speed,0.f);}
 }
@@ -152,18 +175,19 @@ void UQingfuGameplayAudioSubsystem::SampleBed(const FVector& E,const FVector& Fe
     }
     const float Cover=QingfuAudioMath::InPassage(Feet.X/100.,(Feet.Y-OriginYOffset)/100.,Feet.Z/100.)?FMath::Clamp(float((-Feet.Z/100.-.06)/2.9),0.f,1.f):0.f;
     const float Open=1.f-.93f*Cover,Green=float(1.-FMath::Exp(-1.45*Density));const float Mix=Master*Wind*(bDucked?.4f:1.f);
-    AirTarget=(.020f+.009f*(1.f-Green))*Open*Mix;LeafTarget=.047f*Green*Open*Mix;CanopyCut=10400.f-8600.f*Cover;
+    AirTarget=(.020f+.009f*(1.f-Green))*Open*Mix;LeafTarget=.047f*Green*Open*Mix;TargetCut=10400.f-8600.f*Cover;
     LeafPoint=Density>1e-8?E+100.*Offset/Density:E;
 }
 void UQingfuGameplayAudioSubsystem::UpdateBed(float Dt){
     if(Master<=0.f||Wind<=0.f){StopBeds();return;}
     const float D=1.f-FMath::Exp(-FMath::Max(0.f,Dt)/.32f);
     AirVolume=FMath::Lerp(AirVolume,AirTarget,D);LeafVolume=FMath::Lerp(LeafVolume,LeafTarget,D);
+    CanopyCut=FMath::Lerp(CanopyCut,TargetCut,D);
     auto Update=[&](TObjectPtr<UAudioComponent>& V,FName Id,const FVector& At,float Vol,bool Spatial){
         if(Vol<.00004f){if(IsValid(V.Get())){V->Stop();V->DestroyComponent();}V=nullptr;return;}
         if(!IsValid(V.Get())){V=NewVoice(Bank.FindRef(Id).Get(),Spatial,false,At,Vol,1.f,CanopyCut);return;}
         V->SetVolumeMultiplier(Vol);V->SetLowPassFilterFrequency(CanopyCut);
-        if(Spatial)V->SetWorldLocation(FMath::VInterpTo(V->GetComponentLocation(),At,Dt,4.f));
+        if(Spatial)V->SetWorldLocation(FMath::Lerp(V->GetComponentLocation(),At,1.f-FMath::Exp(-4.f*Dt)));
     };
     Update(Air,FName(TEXT("QF_air")),Eye,AirVolume,false);Update(Leaves,FName(TEXT("QF_leaves")),LeafPoint,LeafVolume,true);
 }
@@ -176,7 +200,12 @@ void UQingfuGameplayAudioSubsystem::Tick(float Dt){
     APlayerController* PC=W->GetFirstPlayerController();if(!PC||!PC->IsLocalController()){StopBeds();return;}
     auto* Player=Cast<ACharacter>(PC->GetPawn());if(!Player){StopBeds();PlayerTrack=FGait{};return;}
     if(!bRuntimeStarted)StartRuntime();if(!bReady)return;
+    const FVector PreviousEye=Eye;
     FRotator V;PC->GetPlayerViewPoint(Eye,V);const double Now=W->GetTimeSeconds();
+    if(FVector::DistSquared(Eye,PreviousEye)>FMath::Square(1800.)){
+        NextBedSample=0.;
+        if(IsValid(Leaves.Get()))Leaves->SetWorldLocation(Eye);
+    }
     if(Now>=NextCompanionSearch){NextCompanionSearch=Now+2.;
         if(!Companion.IsValid())for(TActorIterator<ACharacter> It(W);It;++It)if(*It!=Player&&It->ActorHasTag(TEXT("QF.Ni"))){SetCompanionActor(*It);break;}
         for(auto It=NotifyActors.CreateIterator();It;++It)if(!It->IsValid())It.RemoveCurrent();

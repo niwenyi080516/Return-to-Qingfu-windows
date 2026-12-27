@@ -1,5 +1,6 @@
-#include "QingfuPhysicalUniform.h"
 #include "QingfuGameplaySubsystem.h"
+#include "QingfuPhysicalUniform.h"
+#include "QingfuStudentAnim.h"
 #if __has_include("QingfuGameplayAudioSubsystem.h")
 #include "QingfuGameplayAudioSubsystem.h"
 #define QF_HAS_GAMEPLAY_AUDIO 1
@@ -24,6 +25,7 @@
 #include "Framework/Application/SlateApplication.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/PlayerController.h"
+#include "GameFramework/SpringArmComponent.h"
 #include "HAL/IConsoleManager.h"
 #include "InputCoreTypes.h"
 #include "Kismet/GameplayStatics.h"
@@ -99,6 +101,11 @@ struct FQingfuGameplayState
  UQingfuGameplaySubsystem* O=nullptr;UWorld* W() const{return O->GetWorld();}
  TWeakObjectPtr<APlayerController> PC;TWeakObjectPtr<ACharacter> Player,Ni,Wang;
  TWeakObjectPtr<ACameraActor> PhotoCamera;TWeakObjectPtr<AActor> OldView;
+ TWeakObjectPtr<USpringArmComponent> Boom;
+ TWeakObjectPtr<UCameraComponent> FollowCamera;
+ FVector CameraOffset=FVector::ZeroVector,SeatFocus=FVector::ZeroVector;
+ double SmoothedHeight=0.;float AddedFOV=0.f;
+ bool bCameraReady=false;
  TWeakObjectPtr<UGameViewportClient> VP;TSharedPtr<SWidget> Overlay,PanelWidget;
  TArray<FPlace> Seats,Places,Stops;TMap<FString,FLine> Dialogue;TMap<FString,FString> NiLines;
  TArray<FChoice> Choices;FVector NiHome=FVector::ZeroVector,WangHome=FVector::ZeroVector,SeatReturn=FVector::ZeroVector,PreviousPlayerFoot=FVector::ZeroVector;
@@ -144,17 +151,38 @@ struct FQingfuGameplayState
   if(!C||!C->GetMesh()||!C->GetMesh()->GetSkeletalMeshAsset())return false;auto* A=Clip(Id);if(!A||A->GetSkeleton()!=C->GetMesh()->GetSkeletalMeshAsset()->GetSkeleton())return false;
   C->GetMesh()->PlayAnimation(A,Loop);return true;
  }
+ void CharacterPose(ACharacter* C,const FString& Id,FString& Previous)
+ {
+  if(!C||Id==Previous)return;
+  USkeletalMeshComponent* MC=C->GetMesh();
+  if(auto* Native=MC?Cast<UQingfuStudentAnim>(MC->GetAnimInstance()):nullptr){
+   const bool Action=Id==TEXT("HighFive")||Id==TEXT("Talk")||Id==TEXT("Photo");
+   auto* A=Action?Clip(Id):nullptr;
+   USkeletalMesh* SkelMesh=MC->GetSkeletalMeshAsset();
+   Native->GestureClip=A&&SkelMesh&&A->GetSkeleton()==SkelMesh->GetSkeleton()?A:nullptr;
+   Native->bLoopGesture=Id==TEXT("Talk");
+  }else if(!Play(C,Id,Id!=TEXT("HighFive")&&Id!=TEXT("Jump")))Play(C,TEXT("Idle"));
+  Previous=Id;
+ }
  ACharacter* FindOrSpawn(FName Tag,const TCHAR* Key,const FVector& F,float Yaw,bool& Owned)
  {
   for(TActorIterator<ACharacter> It(W());It;++It)if(It->ActorHasTag(Tag))return *It;
   FString Name=FString(TEXT("SK_QF_"))+Key;const bool R2=Level(W()).StartsWith(TEXT("CampusDesktop_Blender")) && Level(W())!=TEXT("CampusDesktop_Blender");FString Path=FString(R2?TEXT("/Game/Qingfu/Characters/R2/"):TEXT("/Game/Qingfu/Characters/"))+Key+TEXT("/")+Name+TEXT(".")+Name;
-  auto* Mesh=LoadObject<USkeletalMesh>(nullptr,*Path);
+  USkeletalMesh* Mesh=nullptr;
+  if(Level(W()).StartsWith(TEXT("CampusDesktop_Blender_PhysicalFinish"))){
+   Mesh=LoadObject<USkeletalMesh>(nullptr,*Path.Replace(TEXT("SK_QF_"),TEXT("SK_Fold_")));
+  }
+  if(!Mesh)Mesh=LoadObject<USkeletalMesh>(nullptr,*Path);
   if(!Mesh){UE_LOG(LogQingfuGameplay,Warning,TEXT("Missing source character %s; interaction anchor remains available, not exhibiting a substitute face."),*Path);return nullptr;}
   FActorSpawnParameters P;P.SpawnCollisionHandlingOverride=ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
   auto* A=W()->SpawnActor<AQingfuGameplayNPC>(F+FVector(0,0,89.5),FRotator(0,Yaw,0),P);
   if(!A)return nullptr;Owned=true;A->Tags.AddUnique(Tag);A->GetMesh()->SetSkeletalMesh(Mesh);QFApplyUniformFinish(A->GetMesh(),Key);A->GetMesh()->SetRelativeLocation(FVector(0,0,-89.5));A->GetMesh()->SetRelativeRotation(FRotator::ZeroRotator);
   if(Tag==FName(TEXT("QF.Wang"))){A->GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::NoCollision);A->GetCharacterMovement()->DisableMovement();} // the static actor's AABB already exists in CampusData.
-  Play(A,TEXT("Idle"));return A;
+  auto* BaseClip=Clip(TEXT("Idle"));
+  if(R2&&BaseClip&&BaseClip->GetSkeleton()==Mesh->GetSkeleton()&&Clip(TEXT("Walk"))&&Clip(TEXT("Run"))&&Clip(TEXT("Jump")))
+   A->GetMesh()->SetAnimInstanceClass(UQingfuStudentAnim::StaticClass());
+  else Play(A,TEXT("Idle"));
+  return A;
  }
  void SyncAudio(){
 #if QF_HAS_GAMEPLAY_AUDIO
@@ -181,12 +209,51 @@ struct FQingfuGameplayState
  void End(){Buddy=EBuddy::Idle;Goal.Reset();ResetTrail();}
  void Home(){End();if(Ni.IsValid()){Ni->SetActorLocationAndRotation(NiHome+FVector(0,0,Ni->GetCapsuleComponent()->GetScaledCapsuleHalfHeight()+1),FRotator(0,NiYaw,0),false,nullptr,ETeleportType::TeleportPhysics);Ni->GetCharacterMovement()->SetMovementMode(MOVE_Walking);}}
  void Follow(float Dt);
+ void UpdateCamera(float Dt);
+ void RestoreCamera(){
+  if(Boom.IsValid())Boom->TargetOffset-=CameraOffset;
+  if(FollowCamera.IsValid())FollowCamera->SetFieldOfView(FollowCamera->FieldOfView-AddedFOV);
+  CameraOffset=FVector::ZeroVector;AddedFOV=0.f;bCameraReady=false;
+  Boom.Reset();FollowCamera.Reset();
+ }
  void RefreshUI();void MakeMenu();void Show(EPanel P);void Close();void Execute(const FString& Cmd);
  void Hud();void Update(float Dt);void ClearView();void Photo();void Seat(int32 I);void Stand();void Teleport(int32 I);
  void Add(const FString& T,const FString& C){Choices.Add({T,C});}
  void Speak(EPanel Which,const FString& T){Topic=T;Show(Which);}
- void Quit(){if(bSeated)Stand();Close();if(auto* V=VP.Get()){if(Overlay)V->RemoveViewportWidgetContent(Overlay.ToSharedRef());}Overlay.Reset();VP.Reset();if(bTransientNi&&Ni.IsValid())Ni->Destroy();if(bTransientWang&&Wang.IsValid())Wang->Destroy();}
+ void Quit(){RestoreCamera();if(bSeated)Stand();Close();if(auto* V=VP.Get()){if(Overlay)V->RemoveViewportWidgetContent(Overlay.ToSharedRef());}Overlay.Reset();VP.Reset();if(bTransientNi&&Ni.IsValid())Ni->Destroy();if(bTransientWang&&Wang.IsValid())Wang->Destroy();}
 };
+
+void FQingfuGameplayState::UpdateCamera(float Dt)
+{
+ auto* P=Player.Get();
+ if(!P||!PC.IsValid()||PC->GetViewTarget()!=P||PhotoCamera.IsValid()||Dt<=0.f)return;
+ if(!Boom.IsValid()||!FollowCamera.IsValid()){
+  RestoreCamera();
+  auto* Camera=P->FindComponentByClass<UCameraComponent>();
+  auto* Arm=Camera?Cast<USpringArmComponent>(Camera->GetAttachParent()):nullptr;
+  if(!Arm||!Camera->IsActive()||Arm->TargetArmLength<100.f)return;
+  Boom=Arm;FollowCamera=Camera;
+ }
+ // Keep the existing camera, its controller rotation, arm length and collision probe.
+ // Filter step height and crouch motion in world Z without lagging aim or horizontal travel.
+ const FVector Center=P->GetActorLocation();
+ const bool Cut=!bCameraReady||!bHavePrevious||Dt>.2f||FVector::DistSquared(Foot(P),PreviousPlayerFoot)>FMath::Square(300.);
+ const bool InAir=P->GetCharacterMovement()->IsFalling();
+ const float Response=1.f-FMath::Exp(-Dt*(InAir?26.f:14.f));
+ SmoothedHeight=Cut?Center.Z:FMath::Lerp(SmoothedHeight,Center.Z,Response);
+ const FVector Offset=FVector(0.,0.,FMath::Clamp(SmoothedHeight-Center.Z,-18.,18.));
+ const FVector Desired=bSeated?SeatFocus:Offset;
+ const FVector NewOffset=Cut?Desired:FMath::Lerp(CameraOffset,Desired,1.f-FMath::Exp(-Dt*(bSeated?9.f:22.f)));
+ Boom->TargetOffset+=NewOffset-CameraOffset;
+ CameraOffset=NewOffset;
+ const float Fast=FMath::SmoothStep(310.f,600.f,float(P->GetVelocity().Size2D()));
+ const float DesiredFOV=!bSeated&&Panel==EPanel::None&&!Boom->IsCollisionFixApplied()?3.f*Fast:0.f;
+ const float NextFOV=Cut?0.f:FMath::Lerp(AddedFOV,DesiredFOV,1.f-FMath::Exp(-Dt*6.f));
+ if(FMath::Abs(NextFOV-AddedFOV)>.0001f||Cut){
+  FollowCamera->SetFieldOfView(FollowCamera->FieldOfView+(NextFOV-AddedFOV));AddedFOV=NextFOV;
+ }
+ bCameraReady=true;
+}
 
 void FQingfuGameplayState::Follow(float Dt)
 {
@@ -207,8 +274,8 @@ void FQingfuGameplayState::Follow(float Dt)
    }}
  }
  const double Speed=N->GetVelocity().Size2D();FString ClipName=Gesture>.01?TEXT("HighFive"):Panel==EPanel::Pair?TEXT("Photo"):Panel==EPanel::Ni?TEXT("Talk"):!OnGround(N)?TEXT("Jump"):Speed>435?TEXT("Run"):Speed>9?(N->bIsCrouched?TEXT("CrouchWalk"):TEXT("Walk")):TEXT("Idle");
- if(ClipName!=LastClip){if(!Play(N,ClipName,ClipName!=TEXT("HighFive")&&ClipName!=TEXT("Jump")))Play(N,TEXT("Idle"));LastClip=ClipName;}
- const FString WC=Panel==EPanel::Pair?TEXT("Photo"):Panel==EPanel::Wang?TEXT("Talk"):TEXT("Idle");if(Wang.IsValid()&&WC!=LastWClip){if(!Play(Wang.Get(),WC))Play(Wang.Get(),TEXT("Idle"));LastWClip=WC;}
+ CharacterPose(N,ClipName,LastClip);
+ const FString WC=Panel==EPanel::Pair?TEXT("Photo"):Panel==EPanel::Wang?TEXT("Talk"):TEXT("Idle");CharacterPose(Wang.Get(),WC,LastWClip);
 }
 
 void FQingfuGameplayState::Seat(int32 I)
@@ -220,6 +287,7 @@ void FQingfuGameplayState::Seat(int32 I)
  P->GetCharacterMovement()->StopMovementImmediately();P->GetCharacterMovement()->DisableMovement();bSeated=true;SyncAudio();
  // Exactly like Walker.interact(): keep the physics capsule in its safe approach position; move the renderable body onto the seat.
  const float Delta=S.Yaw-SeatYaw;const FVector DeltaWorld=S.Feet-Foot(P);Sk->SetWorldLocation(Sk->GetComponentLocation()+DeltaWorld);Sk->AddWorldRotation(FRotator(0,Delta,0));
+ SeatFocus=DeltaWorld+FVector(0.,0.,-22.);
  const bool Posed=Play(P,TEXT("Sit"),false);
  if(Posed)if(auto* A=Sk->GetSingleNodeInstance()){A->SetPosition(A->GetLength(),false);A->SetPlaying(false);}
  Announce(Posed?TEXT("已坐下 · E 起身"):TEXT("已就座 · 当前角色未绑定坐姿，E 起身"));
@@ -387,9 +455,9 @@ void FQingfuGameplayState::Update(float Dt)
 {
  auto* C=W()->GetFirstPlayerController();if(!C||!C->IsLocalController())return;
  auto* P=Cast<ACharacter>(C->GetPawn());if(!P||!C->GetLocalPlayer()||!C->GetLocalPlayer()->ViewportClient)return;
- if(C!=PC.Get()||P!=Player.Get()){if(PC.IsValid()){if(bSeated)Stand();Close();if(Overlay&&VP.IsValid())VP->RemoveViewportWidgetContent(Overlay.ToSharedRef());Overlay.Reset();}PC=C;Player=P;bHavePrevious=false;}
+ if(C!=PC.Get()||P!=Player.Get()){RestoreCamera();if(PC.IsValid()){if(bSeated)Stand();Close();if(Overlay&&VP.IsValid())VP->RemoveViewportWidgetContent(Overlay.ToSharedRef());Overlay.Reset();}PC=C;Player=P;bHavePrevious=false;}
  if(!bStarted){bStarted=true;bData=Load();if(!bData){UE_LOG(LogQingfuGameplay,Error,TEXT("Interaction data incomplete on %s; existing movement unchanged"),*Level(W()));return;}EnsureNPCs();UE_LOG(LogQingfuGameplay,Display,TEXT("Started %s: %d seats, %d landmarks, %d journal stops, NiAsset=%d WangAsset=%d"),*Level(W()),Seats.Num(),Places.Num(),Stops.Num(),Ni.IsValid(),Wang.IsValid());}
- if(!bData)return;Hud();const FVector F=Foot(P);
+ if(!bData)return;Hud();const FVector F=Foot(P);UpdateCamera(Dt);
  if(bHavePrevious&&FVector::Dist(F,PreviousPlayerFoot)>3000){if(bSeated)Stand();Home();Close();}PreviousPlayerFoot=F;bHavePrevious=true;
  Follow(FMath::Min(.1f,Dt));
  if(Panel!=EPanel::None)return;

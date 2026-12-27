@@ -25,7 +25,7 @@ public:
     UFUNCTION(BlueprintCallable, Category="Qingfu|Audio") void SetListenerSeated(bool bSeated);
     UFUNCTION(BlueprintCallable, Category="Qingfu|Audio") void SetCampusAudioLevels(float MasterLevel,float AmbienceLevel);
     // If true, footsteps for this character come ONLY from author-placed QF footfall animation notifies.
-    // Landing remains movement-driven. Default=false: only the distance-based heel-strike fallback acts.
+    // Landing remains movement-driven. Default uses native gait contacts or distance for other rigs.
     UFUNCTION(BlueprintCallable, Category="Qingfu|Audio") void SetFootstepsFromNotifies(ACharacter* Character,bool bEnabled);
     UFUNCTION(BlueprintCallable, Category="Qingfu|Audio") void NotifyFootContact(ACharacter* Character,FName FootBone,bool bRightFoot);
 private:
@@ -33,6 +33,7 @@ private:
     {
         TWeakObjectPtr<ACharacter> Actor; FVector Previous=FVector::ZeroVector;
         bool bValid=false,bGround=false,bRight=false; double Phase=0;
+        uint32 LastContact=0;
         float FallSpeed=0; double LastNotify=-100,LastLand=-100;
     }; FGait PlayerTrack; FGait CompanionTrack;
     struct FBag { TArray<int32> Remaining; int32 Last=INDEX_NONE; };
@@ -49,7 +50,7 @@ private:
     FVector Eye=FVector::ZeroVector;
     int32 Width=0,Height=0,Resolution=4;
     double MinX=-279,MinZ=-251.6,OriginYOffset=0,NextBedSample=0,NextCompanionSearch=0;
-    float Master=.55f,Wind=.75f,AirVolume=0,LeafVolume=0,AirTarget=0,LeafTarget=0,CanopyCut=10400;
+    float Master=.55f,Wind=.75f,AirVolume=0,LeafVolume=0,AirTarget=0,LeafTarget=0,CanopyCut=10400,TargetCut=10400;
     FVector LeafPoint=FVector::ZeroVector;
     bool bRuntimeStarted=false,bReady=false,bDucked=false,bSeated=false,bDataOK=false;
     bool CampusMap() const;

@@ -6,8 +6,9 @@ map='/Game/Qingfu/Maps/CampusDesktop_Blender_Final' if label=='Before' else '/Ga
 if tag=='editor':
  exe=Path('D:/UE_5.9/Engine/Binaries/Win64/UnrealEditor.exe');args=[str(exe),str(p/'ReturnToQingfuUE.uproject'),map,'-game'];saved=p/'Saved'
 else:
- b=p/'Builds'/'Campus-Physical-Finish-Windows'/'Windows';exe=b/'ReturnToQingfuUE.exe';args=[str(exe)];saved=b/'ReturnToQingfuUE/Saved'
-out=m/'Proof/PhysicalFinish'/label;out.mkdir(parents=True,exist_ok=True);start=time.time()
+ archive=sys.argv[3] if len(sys.argv)>3 else 'Campus-Physical-Finish-Windows'
+ b=p/'Builds'/archive/'Windows';exe=b/'ReturnToQingfuUE.exe';args=[str(exe)];saved=b/'ReturnToQingfuUE/Saved'
+out=m/'Proof'/(('Global' if (len(sys.argv)>3 and sys.argv[3]=='Campus-Global-Windows') else 'PhysicalFinish'))/label;out.mkdir(parents=True,exist_ok=True);start=time.time()
 args+=['-QFMaterialPhoto','-QFPhotoSet='+label,'-RenderOffScreen','-Unattended','-NoP4','-NoSplash','-NoSound','-windowed','-ForceRes','-ResX=1920','-ResY=1080','-ExecCmds=t.MaxFPS 30,t.IdleWhenNotForeground 0,r.ScreenPercentage 100','-AbsLog='+str(out/'native-photo.log')]
 rc=subprocess.run(args,cwd=p if tag=='editor' else b,timeout=210,creationflags=subprocess.CREATE_NO_WINDOW).returncode;assert rc==0,rc
 raw=saved/'QFMaterialPhoto'/label

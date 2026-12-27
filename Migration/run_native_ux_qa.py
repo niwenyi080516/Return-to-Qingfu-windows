@@ -2,7 +2,7 @@ from pathlib import Path
 import subprocess,shutil,json,wave,math,time,sys,os
 import numpy as np
 from PIL import Image
-p=Path(__file__).resolve().parents[1];m=p/'Migration';archive='Campus-Physical-Finish-Windows' if '--physical' in sys.argv else 'Campus-Blender-Windows';b=p/'Builds'/archive/'Windows';mode=next((s for s in sys.argv if (s.startswith('--probe-') or s in ('--final','--surface-final'))),'');probe=bool(mode);proof=m/'Proof'/archive/({'--surface-final':'Gameplay-SurfaceFinal','--final':'Gameplay-Final','--probe-shadow-audio':'Gameplay-ShadowAudioProbe','--probe-cascades':'Gameplay-Cascades','--probe-coarservsm':'Gameplay-VSMHigh'}.get(mode,'Gameplay'));proof.mkdir(parents=True,exist_ok=True)
+p=Path(__file__).resolve().parents[1];m=p/'Migration';archive='Campus-Global-Windows' if '--global' in sys.argv else ('Campus-Physical-Finish-Windows' if '--physical' in sys.argv else 'Campus-Blender-Windows');b=p/'Builds'/archive/'Windows';mode=next((s for s in sys.argv if (s.startswith('--probe-') or s in ('--final','--surface-final'))),'');probe=bool(mode);proof=m/'Proof'/archive/({'--surface-final':'Gameplay-SurfaceFinal','--final':'Gameplay-Final','--probe-shadow-audio':'Gameplay-ShadowAudioProbe','--probe-cascades':'Gameplay-Cascades','--probe-coarservsm':'Gameplay-VSMHigh'}.get(mode,'Gameplay'));proof.mkdir(parents=True,exist_ok=True)
 exe=b/'ReturnToQingfuUE.exe';assert exe.is_file()
 start=time.time()
 args=[str(exe),'-QFCampusUXTest','-RenderOffScreen','-Unattended','-NoP4','-NoSplash','-windowed','-ForceRes','-ResX=1920','-ResY=1080','-NoVSync','-ExecCmds=t.MaxFPS 60,r.VSync 0,t.IdleWhenNotForeground 0','-AbsLog='+str(proof/'native-gameplay.log')]

@@ -18,6 +18,12 @@ public:
  UPROPERTY(Transient) TObjectPtr<UAnimSequence> Run;
  UPROPERTY(Transient) TObjectPtr<UAnimSequence> JumpClip;
  UPROPERTY(Transient) TObjectPtr<UAnimSequence> CrouchWalk;
+ // Game-thread handoff. Worker evaluation reads only the proxy snapshot.
+ UPROPERTY(Transient) TObjectPtr<UAnimSequence> GestureClip;
+ bool bLoopGesture=false;
+ uint32 ContactSerial=0;
+ bool bContactRight=false;
+ float GroundSpeedMps=0.f;
 };
 UCLASS()
 class RETURNTOQINGFUUE_API UQingfuAvatarSubsystem : public UTickableWorldSubsystem {
