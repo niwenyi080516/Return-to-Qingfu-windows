@@ -238,13 +238,15 @@ def build_pitch_master(m):
     link(bc_with_sheen, '', bc_clamp, '')
     need(E.connect_material_property(bc_clamp, '', P.MP_BASE_COLOR))
 
-    # Roughness: velvety matte natural turf (0.72..0.96)
+    # Roughness: velvety matte natural turf (0.86..0.98) + low grass specular (0.10) to prevent sun glare
     r_mix = node(m, 'LinearInterpolate', -1120, -2200, const_alpha=0.45)
     link(sp_fine_orm, 'G', r_mix, 'A'); link(sp_med_orm, 'G', r_mix, 'B')
-    r_lift = node(m, 'Add', -800, -2200, const_b=0.12); link(r_mix, '', r_lift, 'A')
-    r_clamp = node(m, 'Clamp', -420, -2200, min_default=0.72, max_default=0.96)
+    r_lift = node(m, 'Add', -800, -2200, const_b=0.22); link(r_mix, '', r_lift, 'A')
+    r_clamp = node(m, 'Clamp', -420, -2200, min_default=0.86, max_default=0.98)
     link(r_lift, '', r_clamp, '')
     need(E.connect_material_property(r_clamp, '', P.MP_ROUGHNESS))
+    spec_turf = node(m, 'Constant', -420, -2340, r=0.10)
+    need(E.connect_material_property(spec_turf, '', P.MP_SPECULAR))
 
     # Ambient Occlusion from blade + tuft cavity
     ao_out = node(m, 'LinearInterpolate', -420, -2000, const_a=0.40, const_b=1.0)
@@ -381,11 +383,17 @@ def upgrade_epdm():
     bc_c = node(m, 'Clamp', 20, 320, min_default=0.01, max_default=0.92); link(bc, '', bc_c, '')
     need(E.connect_material_property(bc_c, '', P.MP_BASE_COLOR))
 
-    # Gritty rubber roughness [0.68..0.96] (fine crumbs + medium roller roughness)
+    # Dead-matte porous EPDM rubber roughness [0.93..0.99] + very low micro-cavity specular [0.04..0.07]
+    # Eliminates glossy white sun glare while preserving tactile granule bump relief via Normal + Pore AO
     r_mix = node(m, 'LinearInterpolate', -540, 40, const_alpha=0.28)
     link(orm_fine, 'G', r_mix, 'A'); link(orm_med, 'G', r_mix, 'B')
-    r_c = node(m, 'Clamp', -180, 40, min_default=0.68, max_default=0.97); link(r_mix, '', r_c, '')
-    need(E.connect_material_property(r_c, '', P.MP_ROUGHNESS))
+    r_remap = node(m, 'LinearInterpolate', -340, 40, const_a=0.93, const_b=0.99)
+    link(r_mix, '', r_remap, 'Alpha')
+    need(E.connect_material_property(r_remap, '', P.MP_ROUGHNESS))
+
+    spec_epdm = node(m, 'LinearInterpolate', -180, 140, const_a=0.03, const_b=0.07)
+    link(orm_fine, 'R', spec_epdm, 'Alpha')
+    need(E.connect_material_property(spec_epdm, '', P.MP_SPECULAR))
 
     # Inter-crumb AO
     ao_c = node(m, 'LinearInterpolate', -180, -100, const_a=0.52, const_b=1.0)
@@ -474,13 +482,16 @@ mi_dir = base + '/MI'
 for asset_path in A.list_assets(mi_dir, recursive=False, include_folder=False):
     name = asset_path.split('/')[-1].split('.')[0]
     fam = name.split('_')[1] if name.startswith('MI_') and len(name.split('_')) >= 3 else ''
-    if fam not in ('Glass', 'Roof', 'Wood', 'Coating', 'Bin', 'Alloy', 'Iron'):
+    if fam not in ('Glass', 'Roof', 'Wood', 'Coating', 'Bin', 'Alloy', 'Iron', 'Rubber'):
         continue
     mi = u.load_asset(asset_path)
     if not isinstance(mi, u.MaterialInstanceConstant):
         continue
     if fam == 'Glass':
         E.set_material_instance_scalar_parameter_value(mi, 'RoughnessFactor', 0.09)
+    elif fam == 'Rubber':
+        E.set_material_instance_scalar_parameter_value(mi, 'RoughnessFactor', 0.96)
+        E.set_material_instance_scalar_parameter_value(mi, 'SpecularFactor', 0.05)
     elif fam == 'Roof':
         E.set_material_instance_scalar_parameter_value(mi, 'RoughnessFactor', 0.38)
     elif fam == 'Wood':
